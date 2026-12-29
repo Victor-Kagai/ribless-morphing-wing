@@ -1,5 +1,5 @@
 """
-Builds report/HASEL_Wing_Report.docx from the result files (no hand-typed numbers).
+Builds report/Ribless_Morphing_Wing_Report.docx from the result files (no hand-typed numbers).
 Run with a Python that has python-docx (e.g. ~/venv-ardupilot/bin/python).
 """
 import os, json, sys
@@ -86,7 +86,7 @@ def fig(name, caption, w=16):
 
 # ------------------------------------------------------------------ title
 t = d.add_paragraph(); t.alignment = WD_ALIGN_PARAGRAPH.CENTER
-r = t.add_run("Ribless HASEL-Actuated Morphing Wing"); r.bold = True; r.font.size = Pt(22); r.font.color.rgb = BLUE
+r = t.add_run("Ribless Morphing Wing: Twist Control with Soft Actuators"); r.bold = True; r.font.size = Pt(22); r.font.color.rgb = BLUE
 t = d.add_paragraph(); t.alignment = WD_ALIGN_PARAGRAPH.CENTER
 r = t.add_run("Concept, CAD, finite-element, aerodynamic and CFD analysis"); r.font.size = Pt(13)
 t = d.add_paragraph(); t.alignment = WD_ALIGN_PARAGRAPH.CENTER
@@ -100,17 +100,17 @@ t45 = FEA["ACT_TWIST45"]; tch = FEA["ACT_TWIST"]; up = FEA["ACT_UP"]; au = FEA["
 m45 = next(m for m in AE["morph"] if m["case"] == "ACT_TWIST45")
 para("Can a wing bend and twist without ribs, motors or gears? This study designs a 300 mm semi-span, 120 mm "
      "chord NACA 0012 wing with no ribs and no spar box. A 1 mm carbon-fibre plate on the chord mid-plane carries "
-     "the bending load, a flexible foam core and elastomer skin give the airfoil shape, and six HASEL "
+     "the bending load, a flexible foam core and elastomer skin give the airfoil shape, and six actuator "
      "(hydraulically amplified self-healing electrostatic) strips above and below the plate act as artificial "
      "muscles. The wing was taken from hand sizing through CAD, a validated 3-D finite-element model, "
      "vortex-lattice aerodynamics with static aeroelastic coupling, and SU2 CFD.")
 rows = [["Result", "Value"],
         ["FEA validation (tip load vs beam theory)", f"{FEA['VAL_TIP']['err_pct']:+.1f} % difference"],
-        ["Bending authority, 3 upper HASELs at full voltage", f"{up['tip_mm']:.1f} mm tip deflection (3.3 % of span)"],
-        ["Twist authority, chordwise HASEL pairs", f"{tch['tip_twist_deg']:.2f} deg tip twist"],
-        ["Twist authority, +-45 deg diagonal HASELs (this study)", f"{t45['tip_twist_deg']:.2f} deg tip twist, "
+        ["Bending authority, 3 upper actuators at full voltage", f"{up['tip_mm']:.1f} mm tip deflection (3.3 % of span)"],
+        ["Twist authority, chordwise actuator pairs", f"{tch['tip_twist_deg']:.2f} deg tip twist"],
+        ["Twist authority, +-45 deg diagonal actuators (this study)", f"{t45['tip_twist_deg']:.2f} deg tip twist, "
                                                                 f"{t45['tip_twist_deg']/tch['tip_twist_deg']:.0f}x more"],
-        ["Roll authority, diagonal HASELs on one side", f"Cl = {abs(m45['Cl_roll']):.4f}, about {abs(m45['roll_rate_dps']):.0f} deg/s steady roll at {P.V_TEST:g} m/s"],
+        ["Roll authority, diagonal actuators on one side", f"Cl = {abs(m45['Cl_roll']):.4f}, about {abs(m45['roll_rate_dps']):.0f} deg/s steady roll at {P.V_TEST:g} m/s"],
         ["Peak CFRP stress at ultimate load", f"{au['cfrp_vm_max']:.1f} MPa (allowable {ALLOW_C:.0f} MPa, RF {ALLOW_C/au['cfrp_vm_max']:.0f})"],
         ["Tip deflection at ultimate load", f"{au['tip_mm']:.1f} mm, {au['tip_twist_deg']:.2f} deg nose-up"],
         ["Structural capacity (limit, FS 1.5)", f"{AE['capacity']['struct_limit_N']:.0f} N per semi-span (about {AE['capacity']['struct_limit_N']/9.81:.1f} kg)"],
@@ -123,7 +123,7 @@ table(rows, widths=[8.5, 8])
 para("Key findings. ", bold_lead=None)
 bullets([("Stiffness, not strength, sizes a ribless wing. ", f"At ultimate load the carbon plate works at only "
           f"{au['cfrp_vm_max']/ALLOW_C*100:.0f} % of its allowable stress; the thickness is chosen to keep the air-load "
-          "deflection reasonable while leaving the HASELs enough authority. The ratio of actuation deflection to "
+          "deflection reasonable while leaving the actuators enough authority. The ratio of actuation deflection to "
           "air-load deflection does not depend on plate thickness, so it can only be improved with stronger actuators or "
           "longer lever arms."),
          ("Bending morphing works but does little aerodynamically. ", f"Bending the wing {up['tip_mm']:.0f} mm changes CL by only "
@@ -131,7 +131,7 @@ bullets([("Stiffness, not strength, sizes a ribless wing. ", f"At ultimate load 
          ("The chordwise-pair layout gives very little twist. ", f"Driving a front pair up and a rear pair down twists the tip only "
           f"{tch['tip_twist_deg']:.2f} deg, because the plate resists differential bending across the chord. The air load alone twists "
           f"the wing {au['tip_twist_deg']/tch['tip_twist_deg']:.0f}x more."),
-         ("Diagonal (+-45 deg) HASEL arrays fix this. ", f"Contracting the upper layer at +45 deg and the lower layer at -45 deg "
+         ("Diagonal (+-45 deg) actuator arrays fix this. ", f"Contracting the upper layer at +45 deg and the lower layer at -45 deg "
           f"gives {t45['tip_twist_deg']:.2f} deg of pure twist from the same strips and voltage, enough for useful roll control on a "
           "small UAV or wind-tunnel model."),
          ("Aeroelastic margins are large at wind-tunnel speeds. ", f"Lift at the centre of pressure ahead of the stiffener produces "
@@ -139,11 +139,14 @@ bullets([("Stiffness, not strength, sizes a ribless wing. ", f"At ultimate load 
 
 # ------------------------------------------------------------------ 2 concept
 H("2  Concept and design basis")
-para("HASEL actuators are flexible pouches filled with a liquid dielectric. When a high voltage is applied, the "
-     "electrodes zip together and push the liquid into the rest of the pouch, which shortens it like a muscle (Acome et "
-     "al., Science 2018; Kellaris et al., Science Robotics 2018). The idea studied here comes from a public internship call "
-     "on HASEL-actuated flexible wings: remove the ribs and gears, and let soft actuators bend and twist the wing directly.")
-fig("02_cad_section.png", "Figure 1. Ribless section: foam core and skin, mid-plane CFRP stiffener, three HASEL pairs.")
+para("Why this project: roll control for small UAVs without hinges or servos, which fits my UAV guidance work; working "
+     "through a complete aerostructures chain (CAD, FEA, aeroelasticity, CFD) on open-source tools; and curiosity about "
+     "bird-like morphing wings and soft robotics. The idea is to remove the ribs, hinges and servos, and let soft "
+     "actuators bend and twist the wing directly.")
+para("The actuators are soft electrohydraulic actuators of the HASEL type (Acome et al., Science 2018; Kellaris et al., "
+     "Science Robotics 2018): flexible pouches filled with a liquid dielectric. When a high voltage is applied, the "
+     "electrodes zip together and push the liquid into the rest of the pouch, which shortens it like a muscle.")
+fig("02_cad_section.png", "Figure 1. Ribless section: foam core and skin, mid-plane CFRP stiffener, three actuator pairs.")
 rows = [["Parameter", "Value", "Basis"],
         ["Semi-span x chord", f"{P.SPAN*1e3:.0f} x {P.CHORD*1e3:.0f} mm, rectangular", "Wind-tunnel model scale"],
         ["Airfoil", "NACA 0012", "Symmetric, room for actuators"],
@@ -151,15 +154,15 @@ rows = [["Parameter", "Value", "Basis"],
         ["Limit / ultimate lift", f"{LIM:.2f} / {ULT:.2f} N per semi-span", f"CL {P.CL_LIMIT} at V_max, FS {P.SF_ULT}"],
         ["Stiffener", f"CFRP plate {P.STIFF_T*1e3:.1f} mm, x/c {P.STIFF_X0/P.CHORD:.2f}-{P.STIFF_X1/P.CHORD:.2f}", "E 60 GPa, allowable 600 MPa (assumed)"],
         ["Core + skin", "Flexible PU/silicone foam + elastomer skin", "E 0.6 MPa, allowable 0.15 MPa (assumed)"],
-        ["HASEL strips", f"6 x {P.HASEL_WIDTH*1e3:.0f} mm wide, {P.HASEL_THK*1e3:.1f} mm thick, span {P.HASEL_Y0*1e3:.0f}-{P.HASEL_Y1*1e3:.0f} mm", "3 chordwise pairs at x/c 0.2, 0.4, 0.6"],
-        ["HASEL performance", f"free strain {P.HASEL_FREE_STRAIN*100:.0f} %, blocked force {P.HASEL_BLOCKED_FORCE:g} N per strip at {P.HASEL_VOLTAGE_KV:g} kV", "Assumed from published Peano-HASEL data"],
-        ["Equivalent HASEL modulus", f"{P.HASEL_E/1e6:.1f} MPa", "E = F_b / (A eps_f)"]]
+        ["Actuator strips", f"6 x {P.ACTR_WIDTH*1e3:.0f} mm wide, {P.ACTR_THK*1e3:.1f} mm thick, span {P.ACTR_Y0*1e3:.0f}-{P.ACTR_Y1*1e3:.0f} mm", "3 chordwise pairs at x/c 0.2, 0.4, 0.6"],
+        ["Actuator performance", f"free strain {P.ACTR_FREE_STRAIN*100:.0f} %, blocked force {P.ACTR_BLOCKED_FORCE:g} N per strip at {P.ACTR_VOLTAGE_KV:g} kV", "Assumed from published electrohydraulic-actuator data"],
+        ["Equivalent actuator modulus", f"{P.ACTR_E/1e6:.1f} MPa", "E = F_b / (A eps_f)"]]
 table(rows, widths=[4.2, 6.5, 5.8])
 
 H("3  Hand sizing (beam theory)", 1)
 para(f"Before any FEA the section was treated as a composite Euler-Bernoulli beam. The bending stiffness of the "
      f"baseline section is EI = {EI:.3f} N m^2, of which the CFRP plate provides "
-     f"{BT.section(P.STIFF_T)[1]/EI*100:.0f} %. A HASEL strip acts like a force F at lever arm h from the plate, "
+     f"{BT.section(P.STIFF_T)[1]/EI*100:.0f} %. A actuator strip acts like a force F at lever arm h from the plate, "
      f"giving a moment F h. Both the actuation deflection and the air-load deflection scale with 1/EI, so their "
      f"ratio is fixed (about 0.37 here) whatever the thickness. Thickness was therefore chosen from a deflection target: "
      f"{P.STIFF_T*1e3:.1f} mm keeps the limit-load tip deflection near 8 % of span while the root stress stays far below "
@@ -168,12 +171,12 @@ fig("01_beam_trade.png", "Figure 2. Stiffener thickness trade: actuation vs air-
 
 H("4  CAD model", 1)
 para("The geometry was built parametrically on the OpenCascade kernel from the same parameter file used by every "
-     "analysis, and exported as STEP (all solids) and STL. The model has no ribs. The HASEL strips follow the inner skin "
+     "analysis, and exported as STEP (all solids) and STL. The model has no ribs. The actuator strips follow the inner skin "
      "surface with a 0.3 mm foam gap, and a root clamp represents the wind-tunnel mount.")
 fig("02_cad_isometric.png", "Figure 3. CAD assembly and exploded internal structure.")
-mass = {"foam": 279.58e-6 * 60, "cfrp": 24.78e-6 * 1550, "hasel": 6 * 8.10e-6 * 1100}
-para(f"Estimated mass of the semi-span: about {sum(mass.values())*1e3:.0f} g (CFRP {mass['cfrp']*1e3:.0f} g, HASELs "
-     f"{mass['hasel']*1e3:.0f} g, foam {mass['foam']*1e3:.0f} g), before skin, electrodes and wiring. The HASELs are the "
+mass = {"foam": 279.58e-6 * 60, "cfrp": 24.78e-6 * 1550, "actuator": 6 * 8.10e-6 * 1100}
+para(f"Estimated mass of the semi-span: about {sum(mass.values())*1e3:.0f} g (CFRP {mass['cfrp']*1e3:.0f} g, actuators "
+     f"{mass['actuator']*1e3:.0f} g, foam {mass['foam']*1e3:.0f} g), before skin, electrodes and wiring. The actuators are the "
      "heaviest group, so actuator mass, not structure, sets the weight.")
 
 # ------------------------------------------------------------------ FEA
@@ -182,7 +185,7 @@ para(f"Solver: CalculiX 2.x, linear static and modal. Mesh: a structured, layer-
      f"{FEA['mesh']['elements']:,} C3D8I incompatible-mode bricks ({FEA['mesh']['nodes']:,} nodes). Every ply and strip "
      "boundary is a mesh boundary, and the plate has two elements through its thickness. The root face is fully clamped. "
      "Units are mm, N and MPa.")
-bullets([("HASEL modelling. ", "Each strip is an equivalent elastic layer with a contraction coefficient along its length "
+bullets([("Actuator modelling. ", "Each strip is an equivalent elastic layer with a contraction coefficient along its length "
           "(thermal analogy). Applying a 'temperature' of -eps_f reproduces the linear actuator law F = F_b (1 - eps/eps_f): "
           "the full force when blocked, and the full stroke when free."),
          ("Air load. ", f"Ultimate lift {ULT:.2f} N applied as nodal forces on the upper skin: thin-airfoil chordwise "
@@ -190,15 +193,15 @@ bullets([("HASEL modelling. ", "Each strip is an equivalent elastic layer with a
          ("Validation. ", f"A 1 N tip load on the stiffener gives {FEA['VAL_TIP']['fea_mm']:.2f} mm, against "
           f"{FEA['VAL_TIP']['beam_mm']:.2f} mm from beam theory ({FEA['VAL_TIP']['err_pct']:+.1f} %). The bend-up "
           f"actuation case agrees with the beam estimate to within {abs(up['tip_mm']/BT.actuation_tip(P.STIFF_T)[0]/1e3-1)*100:.0f} %.")])
-rows = [["Load case", "Tip w [mm]", "Tip twist [deg]", "CFRP von Mises [MPa]", "Foam von Mises [MPa]", "HASEL [MPa]"]]
-names = [("ACT_UP", "3 upper HASELs on"), ("ACT_DOWN", "3 lower HASELs on"), ("ACT_TWIST", "Front-up / rear-down pairs"),
+rows = [["Load case", "Tip w [mm]", "Tip twist [deg]", "CFRP von Mises [MPa]", "Foam von Mises [MPa]", "Actuator [MPa]"]]
+names = [("ACT_UP", "3 upper actuators on"), ("ACT_DOWN", "3 lower actuators on"), ("ACT_TWIST", "Front-up / rear-down pairs"),
          ("ACT_TWIST30", "+-30 deg diagonal, all 6 on"), ("ACT_TWIST45", "+-45 deg diagonal, all 6 on"),
          ("ACT_TWIST45_UP", "+-45 deg, upper 3 only"), ("AERO_ULT", f"Ultimate air load {ULT:.2f} N")]
 for k, lab in names:
     if k in FEA:
         r = FEA[k]
         rows.append([lab, f"{r['tip_mm']:+.2f}", f"{r['tip_twist_deg']:+.2f}", f1(r["cfrp_vm_max"]),
-                     f1(r["foam_vm_max"], 3), f1(r["hasel_vm_max"], 3)])
+                     f1(r["foam_vm_max"], 3), f1(r["actuator_vm_max"], 3)])
 table(rows, widths=[5, 2, 2.3, 2.8, 2.8, 2])
 fig("03_fea_deformed.png", "Figure 4. Deformed shapes (actuation cases magnified 3x).", 16.5)
 fig("04_fea_span.png", "Figure 5. Spanwise deflection and twist for every case, with the beam-theory check.")
@@ -216,19 +219,19 @@ para("The foam core is the most highly used material, and it is loaded by the ac
      "Combined actuation plus limit air load stays within all allowables (linear superposition).")
 H("5.2  Natural frequencies", 2)
 para("First six modes [Hz]: " + ", ".join(f"{v:.1f}" for v in FEA["MODES"]) + ". The first bending mode at "
-     f"{FEA['MODES'][0]:.1f} Hz sets the bandwidth at which the HASELs (which respond in milliseconds) can usefully drive "
+     f"{FEA['MODES'][0]:.1f} Hz sets the bandwidth at which the actuators (which respond in milliseconds) can usefully drive "
      "the wing; the torsion-type modes are above 40 Hz, giving a high reduced frequency at tunnel speeds, so classical "
      "bending-torsion flutter is not expected below the divergence speed.")
 
-H("6  Design iteration: getting twist from HASELs", 1)
-para(f"The chordwise-pair concept in the original call drives a front pair up and a rear pair down. In this ribless "
+H("6  Design iteration: getting twist from soft actuators", 1)
+para(f"The obvious layout, chordwise pairs, drives a front pair up and a rear pair down. In this ribless "
      f"wing that gives only {tch['tip_twist_deg']:.2f} deg of twist, because a continuous plate cannot bend one way at the "
      "front and the other way at the rear without twisting, and it resists that twist. What is needed is a torque, not a "
      "pair of opposing bending moments.")
 para(f"An actuator layer that contracts at +45 deg on the upper side and -45 deg on the lower side produces exactly "
      f"that: an in-plane shear of opposite sign either side of the plate, which is a pure twisting moment. This is the "
      f"layout used for torsional piezo-composite (MFC) actuators. Using the same six strip footprints with their "
-     f"contraction direction at +-45 deg (a row of short diagonal HASEL pouches), the tip twist rises to "
+     f"contraction direction at +-45 deg (a row of short diagonal actuator pouches), the tip twist rises to "
      f"{t45['tip_twist_deg']:.2f} deg with no bending. At +-30 deg it is {FEA['ACT_TWIST30']['tip_twist_deg']:.2f} deg. "
      f"Driving only the upper diagonal layer gives a combined {FEA['ACT_TWIST45_UP']['tip_mm']:.1f} mm bend and "
      f"{FEA['ACT_TWIST45_UP']['tip_twist_deg']:.2f} deg twist, so bending and twist can be commanded independently.")
@@ -313,7 +316,7 @@ if C3:
         if "_h" in k:
             continue
         case, a = k.rsplit("_a", 1)
-        lab = {"rigid": "Rigid", "ACT_TWIST45": "+-45 deg twist on", "ACT_UP": "Bent up (3 HASELs)"}.get(case, case)
+        lab = {"rigid": "Rigid", "ACT_TWIST45": "+-45 deg twist on", "ACT_UP": "Bent up (3 actuators)"}.get(case, case)
         if case == "rigid":
             vl = f"{np.interp(float(a), AE['vlm_rigid']['alpha'], AE['vlm_rigid']['CL']):.4f}"
         else:
@@ -329,25 +332,25 @@ if C3:
          "therefore taken from the VLM and profile drag from the 2-D results; a Trefftz-plane analysis or a finer, "
          "prism-layered mesh would be needed to get drag from 3-D CFD.")
     if "rigid_a4" in C3 and "ACT_TWIST45_a4" in C3:
-        para(f"Twisting the wing with the diagonal HASELs raises CL at 4 deg by "
+        para(f"Twisting the wing with the diagonal actuators raises CL at 4 deg by "
              f"{C3['ACT_TWIST45_a4']['CL']-C3['rigid_a4']['CL']:+.4f} in CFD, against {m45['dCL_sym']:+.4f} predicted by the VLM.")
     fig("09_cfd3d.png", "Figure 10. 3-D CFD: CL vs alpha, chordwise Cp, upper-surface Cp map.", 17)
     fig("10_cfd_tip_vortex.png", "Figure 11. Tip vortex in the plane x = 1.5c, half a chord behind the trailing edge.", 13)
 
 # ------------------------------------------------------------------ conclusions
 H("9  Conclusions and next steps", 1)
-bullets(["A ribless wing with a single mid-plane CFRP plate, foam core and HASEL strips is structurally sound for "
+bullets(["A ribless wing with a single mid-plane CFRP plate, foam core and actuator strips is structurally sound for "
          "wind-tunnel testing, with large stress margins; stiffness and actuator authority are the design drivers.",
          "Bending morphing is easy (about 10 mm) but aerodynamically weak; twist is what controls lift and roll.",
-         f"Chordwise HASEL pairs give almost no twist in a continuous-plate wing. Diagonal +-45 deg HASEL arrays give "
+         f"Chordwise actuator pairs give almost no twist in a continuous-plate wing. Diagonal +-45 deg actuator arrays give "
          f"{t45['tip_twist_deg']:.1f} deg, which is the recommended layout for twist and roll control.",
          f"Static divergence ({AE['aeroelastic']['VD']:.0f} m/s) and flutter are not a concern at tunnel speeds; wash-in "
          "slightly increases lift with speed."])
-para("Limitations: linear (small-deflection) FEA; HASEL modelled as an equivalent linear layer without its electrostatic "
-     "pull-in or hysteresis; foam and HASEL properties assumed; inviscid 3-D CFD; no test data.", italic=True)
+para("Limitations: linear (small-deflection) FEA; actuator modelled as an equivalent linear layer without its electrostatic "
+     "pull-in or hysteresis; foam and actuator properties assumed; inviscid 3-D CFD; no test data.", italic=True)
 para("Next steps for a test campaign:", bold_lead=None)
-bullets(["Characterise one HASEL strip on a load frame (force-stroke-voltage curve) and recalibrate the equivalent layer.",
-         "Build a 300 mm demonstrator: laser-cut CFRP plate, cast foam core, heat-sealed BOPP HASEL pouches.",
+bullets(["Characterise one actuator strip on a load frame (force-stroke-voltage curve) and recalibrate the equivalent layer.",
+         "Build a 300 mm demonstrator: laser-cut CFRP plate, cast foam core, heat-sealed BOPP actuator pouches.",
          "Measure tip deflection and twist with a laser or camera (DIC) at 0-8 kV, and compare with the FEA.",
          "Wind-tunnel test with a load balance: CL, CD and rolling moment vs voltage at 6-12 m/s.",
          "Add geometric nonlinearity and fluid-structure coupling (SU2-CalculiX via preCICE) for the final design."])
@@ -356,7 +359,7 @@ H("Appendix: toolchain and files", 1)
 rows = [["Step", "Tool", "File"],
         ["Parameters", "Python", "tools/wing_params.py"],
         ["Sizing", "Python (beam theory)", "tools/beam_trade.py"],
-        ["CAD", "OpenCascade (OCP)", "tools/build_cad.py -> cad/hasel_wing.step"],
+        ["CAD", "OpenCascade (OCP)", "tools/build_cad.py -> cad/ribless_wing.step"],
         ["FEA", "CalculiX (C3D8I), own hex mesher", "tools/fea_wing.py, tools/fea_plots.py -> fea/"],
         ["Aero", "NeuralFoil, AeroSandbox VLM", "tools/aero_wing.py -> aero/"],
         ["CFD", "gmsh + SU2 v8 (INC_RANS SST-LM, INC_EULER)", "tools/cfd_wing.py, tools/cfd_plots.py -> cfd/"],
@@ -368,6 +371,6 @@ para("References: Acome E. et al., Hydraulically amplified self-healing electros
      "multiphysics simulation and design, AIAA J. 54 (2016). Sharpe P., NeuralFoil (2024).", size=8.5)
 
 os.makedirs(os.path.join(ROOT, "report"), exist_ok=True)
-out = os.path.join(ROOT, "report", "HASEL_Wing_Report.docx")
-d.core_properties.author = "Victor Kagai"; d.core_properties.title = "Ribless HASEL-Actuated Morphing Wing"
+out = os.path.join(ROOT, "report", "Ribless_Morphing_Wing_Report.docx")
+d.core_properties.author = "Victor Kagai"; d.core_properties.title = "Ribless Morphing Wing: Twist Control with Soft Actuators"
 d.save(out); print("saved", out)

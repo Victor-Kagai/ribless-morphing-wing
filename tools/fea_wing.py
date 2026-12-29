@@ -1,10 +1,10 @@
 """
-3-D FEA of the ribless HASEL wing with CalculiX.
+3-D FEA of the ribless morphing wing with CalculiX.
 
 * Structured, layer-conforming hex mesh (C3D8I incompatible-mode bricks), built
   here from the same parameters as the CAD, so every ply / strip boundary is a
   mesh boundary. Units: mm, N, MPa, tonne, s.
-* HASEL actuation = thermal analogy: strip material has spanwise expansion
+* Actuation = thermal analogy: strip material has spanwise expansion
   coefficient 1.0, active strips get "temperature" = -strain.
 * Load cases (separate linear jobs):
     VAL_TIP   1 N tip load on stiffener  -> checks the model against beam theory
@@ -22,11 +22,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RUN = os.path.join(HERE, "..", "fea")
 CCX = os.path.expanduser("~/micromamba/root/envs/solvers/bin/ccx")
 C = P.CHORD * 1e3; B = P.SPAN * 1e3
-TP = P.STIFF_T * 1e3 / 2; GAP = P.HASEL_GAP * 1e3; THK = P.HASEL_THK * 1e3
+TP = P.STIFF_T * 1e3 / 2; GAP = P.ACTR_GAP * 1e3; THK = P.ACTR_THK * 1e3
 SX0, SX1 = P.STIFF_X0 * 1e3, P.STIFF_X1 * 1e3
 STIP = B - 5.0                     # stiffener ends 5 mm short of the tip
-HY0, HY1 = P.HASEL_Y0 * 1e3, P.HASEL_Y1 * 1e3
-STRIPS = [(xc * C - P.HASEL_WIDTH * 500, xc * C + P.HASEL_WIDTH * 500) for xc in P.HASEL_PAIRS_XC]
+HY0, HY1 = P.ACTR_Y0 * 1e3, P.ACTR_Y1 * 1e3
+STRIPS = [(xc * C - P.ACTR_WIDTH * 500, xc * C + P.ACTR_WIDTH * 500) for xc in P.ACTR_PAIRS_XC]
 
 
 def hfun(x):
@@ -62,7 +62,7 @@ def build_mesh(dx=2.0, dy=5.0):
         for k in range(nz):
             for i in range(nx):
                 nodes[nid(i, j, k) - 1] = (x[i], y[j], zfull[i, k])
-    # layer index (bottom..top): 0 gap,1 hasel,2 foam,3 foam,4 plate,5 plate,6 foam,7 foam,8 hasel,9 gap
+    # layer index (bottom..top): 0 gap,1 actuator,2 foam,3 foam,4 plate,5 plate,6 foam,7 foam,8 actuator,9 gap
     elems, eset = [], {}
     def add(name, e):
         eset.setdefault(name, []).append(e)
@@ -81,18 +81,18 @@ def build_mesh(dx=2.0, dy=5.0):
                 elif k in (1, 8) and HY0 <= yc <= HY1:
                     for si, (a, b) in enumerate(STRIPS, 1):
                         if a <= xc <= b:
-                            mat = "HASEL"
+                            mat = "ACTR"
                             add(f"H{si}{'U' if k == 8 else 'L'}", eid)
                 add(mat, eid)
     grid = dict(x=x, y=y, z=zfull, nx=nx, ny=ny, nz=nz)
     return nodes, np.array(elems), eset, grid, nid
 
 
-ANGLE = 0.0   # HASEL contraction angle from span [deg]; set per case
+ANGLE = 0.0   # Actuator contraction angle from span [deg]; set per case
 
 
 def write_common(f, nodes, elems, eset, grid, nid):
-    f.write("*HEADING\nRibless HASEL wing - academic concept study\n*NODE, NSET=NALL\n")
+    f.write("*HEADING\nRibless morphing wing - academic concept study\n*NODE, NSET=NALL\n")
     for i, (a, b, c) in enumerate(nodes, 1):
         f.write(f"{i},{a:.6f},{b:.6f},{c:.6f}\n")
     f.write("*ELEMENT, TYPE=C3D8I, ELSET=EALL\n")
@@ -108,19 +108,19 @@ def write_common(f, nodes, elems, eset, grid, nid):
     f.write(f"*MATERIAL, NAME=CFRP\n*ELASTIC\n{E},{nu}\n*DENSITY\n{rho}\n*EXPANSION\n0.\n")
     E, nu, rho = P.MAT["foam"][0] / 1e6, P.MAT["foam"][1], P.MAT["foam"][2] * 1e-12
     f.write(f"*MATERIAL, NAME=FOAM\n*ELASTIC\n{E},{nu}\n*DENSITY\n{rho}\n*EXPANSION\n0.\n")
-    E, nu, rho = P.MAT["hasel"][0] / 1e6, P.MAT["hasel"][1], P.MAT["hasel"][2] * 1e-12
+    E, nu, rho = P.MAT["actuator"][0] / 1e6, P.MAT["actuator"][1], P.MAT["actuator"][2] * 1e-12
     # contraction along the strip (global y = direction 2) only
-    f.write(f"*MATERIAL, NAME=HASEL\n*ELASTIC\n{E},{nu}\n*DENSITY\n{rho}\n*EXPANSION, TYPE=ORTHO\n0.,1.,0.\n")
+    f.write(f"*MATERIAL, NAME=ACTR\n*ELASTIC\n{E},{nu}\n*DENSITY\n{rho}\n*EXPANSION, TYPE=ORTHO\n0.,1.,0.\n")
     for m in ("CFRP", "FOAM"):
         f.write(f"*SOLID SECTION, ELSET={m}, MATERIAL={m}\n")
-    # HASEL contraction direction = local axis 2. ANGLE rotates it about z:
+    # Actuator contraction direction = local axis 2. ANGLE rotates it about z:
     # upper strips +ANGLE, lower strips -ANGLE (0 = spanwise strips)
     a = np.radians(ANGLE)
     for side, sg in (("U", 1), ("L", -1)):
         c, s_ = np.cos(sg * a), np.sin(sg * a)
         f.write(f"*ORIENTATION, NAME=OR{side}, SYSTEM=RECTANGULAR\n{c:.6f},{s_:.6f},0.,{-s_:.6f},{c:.6f},0.\n")
         f.write(f"*ELSET, ELSET=HS{side}\n" + "".join(f"H{i}{side},\n" for i in (1, 2, 3)))
-        f.write(f"*SOLID SECTION, ELSET=HS{side}, MATERIAL=HASEL, ORIENTATION=OR{side}\n")
+        f.write(f"*SOLID SECTION, ELSET=HS{side}, MATERIAL=ACTR, ORIENTATION=OR{side}\n")
     f.write("*BOUNDARY\nROOT,1,3,0.\n*INITIAL CONDITIONS, TYPE=TEMPERATURE\nNALL,0.\n")
 
 
@@ -192,7 +192,7 @@ def vm(s):
 
 
 OUTPUT = ("*NODE PRINT, NSET=NALL\nU\n*EL PRINT, ELSET=CFRP\nS\n*EL PRINT, ELSET=FOAM\nS\n"
-          "*EL PRINT, ELSET=HASEL\nS\n*NODE FILE\nU\n*EL FILE\nS\n")
+          "*EL PRINT, ELSET=ACTR\nS\n*NODE FILE\nU\n*EL FILE\nS\n")
 
 
 def temp_step(active, strain):
@@ -208,7 +208,7 @@ def main(cases=None):
     nodes, elems, eset, grid, nid = build_mesh()
     nx, ny, nz = grid["nx"], grid["ny"], grid["nz"]
     print(f"mesh: {len(nodes)} nodes, {len(elems)} C3D8I elements "
-          f"(CFRP {len(eset['CFRP'])}, HASEL {len(eset['HASEL'])}, foam {len(eset['FOAM'])})")
+          f"(CFRP {len(eset['CFRP'])}, actuators {len(eset['ACTR'])}, foam {len(eset['FOAM'])})")
     # node sets of each strip (for the temperature load)
     nsets = ""
     for k, ids in eset.items():
@@ -216,7 +216,7 @@ def main(cases=None):
             ns = sorted(set(elems[np.array(ids) - 1].ravel()))
             nsets += f"*NSET, NSET=N{k}\n" + "".join(f"{n},\n" for n in ns)
     hdr = nsets
-    eps = P.HASEL_FREE_STRAIN
+    eps = P.ACTR_FREE_STRAIN
     jpath = os.path.join(RUN, "fea_results.json")
     results = json.load(open(jpath)) if os.path.exists(jpath) else {}
 
@@ -251,7 +251,7 @@ def main(cases=None):
                    cfrp_sy_max=float(np.abs(S["CFRP"][:, 2]).max()),
                    foam_vm_max=float(vm(S["FOAM"][:, 1:]).max()),
                    foam_vm_p99=float(np.percentile(vm(S["FOAM"][:, 1:]), 99)),
-                   hasel_vm_max=float(vm(S["HASEL"][:, 1:]).max()),
+                   actuator_vm_max=float(vm(S["ACTR"][:, 1:]).max()),
                    foam_tyz_max=float(np.abs(S["FOAM"][:, 6]).max()))
         # spanwise deflection / twist line
         out["span_y"] = list(map(float, grid["y"]))
@@ -259,7 +259,7 @@ def main(cases=None):
         out["span_w"] = [float(p[0]) for p in pr]; out["span_twist"] = [float(p[1]) for p in pr]
         results[name] = out
         print(f"{name:9s} tip {tip:7.2f} mm  twist {tw:6.2f} deg  CFRP vm {out['cfrp_vm_max']:6.1f} MPa  "
-              f"foam vm {out['foam_vm_max']:.3f} (p99 {out['foam_vm_p99']:.3f}) MPa  HASEL vm {out['hasel_vm_max']:.3f} MPa")
+              f"foam vm {out['foam_vm_max']:.3f} (p99 {out['foam_vm_p99']:.3f}) MPa  actuator vm {out['actuator_vm_max']:.3f} MPa")
 
     allh = ["H1U", "H2U", "H3U", "H1L", "H2L", "H3L"]
     for name, act, ang in [("ACT_UP", ["H1U", "H2U", "H3U"], 0), ("ACT_DOWN", ["H1L", "H2L", "H3L"], 0),

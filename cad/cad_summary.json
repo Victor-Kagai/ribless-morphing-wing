@@ -8,27 +8,27 @@
    "volume_m3": 2.478e-05,
    "mass_kg": 0.038409
   },
-  "hasel_1_upper": {
+  "actuator_1_upper": {
    "volume_m3": 8.100000000000002e-06,
    "mass_kg": 0.008910000000000003
   },
-  "hasel_1_lower": {
+  "actuator_1_lower": {
    "volume_m3": 8.100000000000002e-06,
    "mass_kg": 0.008910000000000003
   },
-  "hasel_2_upper": {
+  "actuator_2_upper": {
    "volume_m3": 8.100000000000002e-06,
    "mass_kg": 0.008910000000000003
   },
-  "hasel_2_lower": {
+  "actuator_2_lower": {
    "volume_m3": 8.100000000000002e-06,
    "mass_kg": 0.008910000000000003
   },
-  "hasel_3_upper": {
+  "actuator_3_upper": {
    "volume_m3": 8.099999999999999e-06,
    "mass_kg": 0.008909999999999998
   },
-  "hasel_3_lower": {
+  "actuator_3_lower": {
    "volume_m3": 8.099999999999999e-06,
    "mass_kg": 0.008909999999999998
   }

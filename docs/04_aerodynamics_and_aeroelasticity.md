@@ -57,7 +57,7 @@ other −) gives the rolling moment. The steady roll rate uses rectangular-wing 
 | Layout | Tip w [mm] | Tip twist [°] | ΔCL (both sides) | Roll Cl (one side) | pb/2V | Roll rate [°/s] |
 |---|---|---|---|---|---|---|
 | Bend up (3 upper strips) | 9.95 | 0.08 | -0.0015 | 0.00034 | 0.0005 | 1.0 |
-| Twist: chordwise pairs (post concept) | 0.74 | 0.12 | -0.0030 | 0.00051 | 0.0008 | 1.5 |
+| Twist: chordwise pairs (obvious layout) | 0.74 | 0.12 | -0.0030 | 0.00051 | 0.0008 | 1.5 |
 | Twist: +-30 deg diagonal strips | -0.01 | 1.95 | +0.0548 | 0.01284 | 0.0195 | 37.2 |
 | Twist: +-45 deg diagonal strips | -0.01 | 2.25 | +0.0633 | 0.01482 | 0.0225 | 43.0 |
 
@@ -117,4 +117,4 @@ stall-limited, not strength-limited.**
 - Roll rate is a steady-state estimate with no actuator dynamics.
 
 ---
-[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_hasel.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)
+[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_actuators.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)

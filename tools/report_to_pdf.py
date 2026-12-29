@@ -112,7 +112,7 @@ p.cap { text-align: center; font-size: 8.6pt; color: #444; break-before: avoid; 
 @media screen { .pb { border-top: 1px dashed #ccc; margin: 28px 0; } }
 """
 import docx as _docx
-DOC_TITLE = (_docx.Document(SRC).core_properties.title or "MSG-3 Systems Analysis – ATA 29 Hydraulic Power").strip()
+DOC_TITLE = (_docx.Document(SRC).core_properties.title or "Technical report").strip()
 title = DOC_TITLE + " – Victor Kagai"
 HTML.write_text(f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>{html.escape(title)}</title>

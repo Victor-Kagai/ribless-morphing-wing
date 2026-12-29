@@ -21,17 +21,17 @@ def section(t_s):
     h = P.naca4_sym(x / P.CHORD) * P.CHORD
     I_foam = np.trapezoid(2 * h**3 / 3, x)
     EI_f = P.MAT["foam"][0] * I_foam
-    # HASEL strips (6 of them) as parallel-axis layers
-    EI_h = sum(2 * P.HASEL_E * P.HASEL_AREA * P.hasel_arm(xc) ** 2 for xc in P.HASEL_PAIRS_XC)
+    # actuator strips (6 of them) as parallel-axis layers
+    EI_h = sum(2 * P.ACTR_E * P.ACTR_AREA * P.actuator_arm(xc) ** 2 for xc in P.ACTR_PAIRS_XC)
     return EI_s + EI_f + EI_h, EI_s, EI_f, EI_h
 
 
-def actuation_tip(t_s, n_upper=3, eps=P.HASEL_FREE_STRAIN):
+def actuation_tip(t_s, n_upper=3, eps=P.ACTR_FREE_STRAIN):
     """Tip deflection when n_upper strips (upper side) are fully on."""
     EI = section(t_s)[0]
-    M = sum(P.HASEL_E * P.HASEL_AREA * eps * P.hasel_arm(xc) for xc in P.HASEL_PAIRS_XC[:n_upper])
+    M = sum(P.ACTR_E * P.ACTR_AREA * eps * P.actuator_arm(xc) for xc in P.ACTR_PAIRS_XC[:n_upper])
     k = M / EI
-    y0, y1 = P.HASEL_Y0, P.HASEL_Y1
+    y0, y1 = P.ACTR_Y0, P.ACTR_Y1
     return k * ((L - y0) ** 2 - (L - y1) ** 2) / 2, M, k
 
 
@@ -62,9 +62,9 @@ if __name__ == "__main__":
               f"  {s/1e6:12.1f}  {a/aero_tip(t, Lim)[0]:6.2f}")
     t0 = P.STIFF_T
     EI, EIs, EIf, EIh = section(t0)
-    print(f"\nbaseline t={t0*1e3} mm: EI={EI:.3f} (plate {EIs:.3f}, foam {EIf:.4f}, HASEL {EIh:.4f})")
+    print(f"\nbaseline t={t0*1e3} mm: EI={EI:.3f} (plate {EIs:.3f}, foam {EIf:.4f}, actuators {EIh:.4f})")
     a, M, k = actuation_tip(t0)
-    print(f"  3 upper HASELs: M={M*1e3:.1f} N mm, curvature {k:.3f} 1/m, tip {a*1e3:.1f} mm")
+    print(f"  3 upper actuators: M={M*1e3:.1f} N mm, curvature {k:.3f} 1/m, tip {a*1e3:.1f} mm")
     d, Mr, s = aero_tip(t0, Ult)
     print(f"  ultimate lift: tip {d*1e3:.1f} mm, root M {Mr:.3f} N m, stress {s/1e6:.0f} MPa "
           f"(allow {P.MAT['cfrp'][3]/1e6:.0f}), RF = {P.MAT['cfrp'][3]/s:.2f}")
@@ -73,7 +73,7 @@ if __name__ == "__main__":
     print(f"  stress-limited lift capacity {Lcap:.1f} N = {Lcap/9.81*1000:.0f} g on the semi-span")
 
     fig, ax = plt.subplots(1, 2, figsize=(10, 3.8))
-    ax[0].plot(ts * 1e3, act * 1e3, label="HASEL actuation (3 strips on)")
+    ax[0].plot(ts * 1e3, act * 1e3, label="Actuation (3 strips on)")
     ax[0].plot(ts * 1e3, aer * 1e3, label=f"Air load, limit ({Lim:.1f} N)")
     ax[0].axvline(t0 * 1e3, color="k", ls=":", lw=1)
     ax[0].set_xlabel("Stiffener thickness [mm]"); ax[0].set_ylabel("Tip deflection [mm]")

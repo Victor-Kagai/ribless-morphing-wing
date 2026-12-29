@@ -47,8 +47,8 @@ def surface_quads(u, scale):
 
 
 def fig_deformed():
-    cases = [("ACT_UP", "3 upper HASELs on", 3), ("ACT_TWIST", "Twist, chordwise pairs (post concept)", 3),
-             ("ACT_TWIST45", "Twist, +-45 deg diagonal HASELs", 3), ("AERO_ULT", f"Ultimate air load {R['AERO_ULT']['lift_N']:.2f} N", 1)]
+    cases = [("ACT_UP", "3 upper actuators on", 3), ("ACT_TWIST", "Twist, chordwise pairs (obvious layout)", 3),
+             ("ACT_TWIST45", "Twist, +-45 deg diagonal actuators", 3), ("AERO_ULT", f"Ultimate air load {R['AERO_ULT']['lift_N']:.2f} N", 1)]
     fig = plt.figure(figsize=(13, 9))
     for n, (c, title, sc) in enumerate(cases, 1):
         if c not in R:
@@ -73,7 +73,7 @@ def fig_deformed():
 def fig_span():
     import beam_trade as BT
     fig, ax = plt.subplots(1, 2, figsize=(12, 4))
-    labels = {"ACT_UP": "Bend up (3 upper HASELs)", "ACT_TWIST": "Twist: chordwise pairs",
+    labels = {"ACT_UP": "Bend up (3 upper actuators)", "ACT_TWIST": "Twist: chordwise pairs",
               "ACT_TWIST30": "Twist: +-30 deg diagonal", "ACT_TWIST45": "Twist: +-45 deg diagonal",
               "AERO_ULT": "Ultimate air load"}
     for c, lab in labels.items():
@@ -84,7 +84,7 @@ def fig_span():
     # beam theory overlay for actuation
     EI = BT.section(P.STIFF_T)[0] * 1e6
     _, M, k = BT.actuation_tip(P.STIFF_T)
-    yy = np.linspace(0, 300, 200); y0, y1 = P.HASEL_Y0 * 1e3, P.HASEL_Y1 * 1e3
+    yy = np.linspace(0, 300, 200); y0, y1 = P.ACTR_Y0 * 1e3, P.ACTR_Y1 * 1e3
     kap = M * 1e3 / EI
     th = np.where(yy < y0, 0, np.where(yy < y1, kap * (yy - y0), kap * (y1 - y0)))
     w = np.cumsum(th) * (yy[1] - yy[0])
@@ -97,7 +97,7 @@ def fig_span():
 def fig_stress():
     fig, ax = plt.subplots(2, 1, figsize=(10, 7))
     for a, (c, title) in zip(ax, [("AERO_ULT", "CFRP stiffener, upper ply: spanwise stress, ultimate air load"),
-                                  ("ACT_UP", "CFRP stiffener, upper ply: spanwise stress, 3 upper HASELs on")]):
+                                  ("ACT_UP", "CFRP stiffener, upper ply: spanwise stress, 3 upper actuators on")]):
         _, S = load(c)
         em = elem_mean(S)["CFRP_syy"]
         G = np.full((ny - 1, nx - 1), np.nan)

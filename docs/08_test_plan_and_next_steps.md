@@ -2,11 +2,11 @@
 
 > Academic concept study by Victor Kagai, December 2026. Material and actuator properties are labelled assumptions from typical published ranges; nothing has been tested physically. Not a qualified design.
 
-## 1. Bench characterisation of one HASEL strip
+## 1. Bench characterisation of one actuator strip
 
-- Build three Peano-HASEL strips (20 mm wide, BOPP film, transformer oil, conductive-ink electrodes).
+- Build three electrohydraulic actuator strips (20 mm wide, BOPP film, transformer oil, conductive-ink electrodes).
 - Measure blocked force and free stroke at 0–8 kV on a load frame with a high-voltage amplifier, and record hysteresis and rate.
-- Update `HASEL_BLOCKED_FORCE`, `HASEL_FREE_STRAIN` and the voltage law in `wing_params.py`, then rerun all scripts.
+- Update `ACTR_BLOCKED_FORCE`, `ACTR_FREE_STRAIN` and the voltage law in `wing_params.py`, then rerun all scripts.
 - Pass criterion: measured F_b within 30 % of the assumed 6 N, otherwise resize.
 
 ## 2. Structural demonstrator (bench)
@@ -28,10 +28,10 @@
 ## 4. Modelling upgrades
 
 1. Geometrically nonlinear FEA (CalculiX `NLGEOM`) for the ultimate case.
-2. Electromechanical HASEL model (zipping, pull-in) instead of the linear equivalent layer.
+2. Electromechanical actuator model (zipping, pull-in) instead of the linear equivalent layer.
 3. Two-way fluid-structure interaction: SU2 ↔ CalculiX through preCICE, replacing the VLM-based aeroelastic loop.
 4. Viscous 3-D CFD (RANS with prism layers) for drag; unsteady CFD for the morphing transient.
 5. Optimise the diagonal angle and the strip placement for twist per gram.
 
 ---
-[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_hasel.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)
+[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_actuators.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)

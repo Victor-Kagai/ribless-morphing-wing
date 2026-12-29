@@ -1,5 +1,5 @@
 """
-CFD of the ribless HASEL wing with SU2 v8 (incompressible solver).
+CFD of the ribless morphing wing with SU2 v8 (incompressible solver).
 
 2-D : NACA 0012 section, gmsh hybrid mesh (quad boundary layer + tris),
       INC_RANS SST with Langtry-Menter transition (Re ~ 8e4 is transitional),

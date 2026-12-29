@@ -1,0 +1,10 @@
+mesh: 40931 nodes, 36000 C3D8I elements (CFRP 4956, actuators 3240, foam 27804)
+VAL_TIP  FEA 19.569 mm vs beam 19.491 mm  (+0.4 %)
+ACT_UP    tip    9.95 mm  twist   0.08 deg  CFRP vm    6.3 MPa  foam vm 0.047 (p99 0.035) MPa  actuator vm 0.208 MPa
+ACT_DOWN  tip   -9.95 mm  twist  -0.08 deg  CFRP vm    6.3 MPa  foam vm 0.047 (p99 0.035) MPa  actuator vm 0.208 MPa
+ACT_TWIST tip    0.74 mm  twist   0.12 deg  CFRP vm    3.6 MPa  foam vm 0.042 (p99 0.026) MPa  actuator vm 0.208 MPa
+ACT_TWIST45 tip   -0.01 mm  twist   2.25 deg  CFRP vm    5.9 MPa  foam vm 0.077 (p99 0.070) MPa  actuator vm 0.189 MPa
+ACT_TWIST30 tip   -0.01 mm  twist   1.95 deg  CFRP vm    5.1 MPa  foam vm 0.065 (p99 0.061) MPa  actuator vm 0.200 MPa
+ACT_TWIST45_UP tip    6.31 mm  twist   1.18 deg  CFRP vm    6.7 MPa  foam vm 0.076 (p99 0.060) MPa  actuator vm 0.188 MPa
+AERO_ULT  tip   28.62 mm  twist   0.84 deg  CFRP vm   35.6 MPa  foam vm 0.007 (p99 0.005) MPa  actuator vm 0.014 MPa
+modes [Hz]: 7.0, 43.9, 55.1, 121.9, 166.7, 233.1

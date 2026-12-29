@@ -2,7 +2,7 @@
 
 > Academic concept study by Victor Kagai, December 2026. Material and actuator properties are labelled assumptions from typical published ranges; nothing has been tested physically. Not a qualified design.
 
-Solver: **SU2 v8.5.0 "Harrier"** (conda-forge build), incompressible pressure-based solver, 4 MPI ranks. Meshes: **gmsh 5**.
+Solver: **SU2 v8.5.0 "Harrier"** (conda-forge build), incompressible solver (density-based with low-Mach preconditioning), 4 MPI ranks. Meshes: **gmsh 5**.
 Script: `tools/cfd_wing.py` (mesh + config + run), `tools/cfd_plots.py` and `tools/extra_plots.py` (post-processing).
 
 ## Part A: 2-D section, RANS with transition
@@ -123,8 +123,8 @@ as evidence.
 
 | Run | Geometry | α [°] | Cells | CL (CFD) | CL (VLM) | Spanwise centre of lift | CMy (c/4) | Iterations |
 |---|---|---|---|---|---|---|---|---|
-| ACT_TWIST45_a4 | ±45° diagonal HASELs on | 4 | 1,855,019 | 0.3604 | 0.3388 | 48 % | -0.0063 | 70 |
-| ACT_UP_a4 | 3 upper HASELs on (bent) | 4 | 1,860,732 | 0.2894 | 0.2740 | 45 % | -0.0048 | 69 |
+| ACT_TWIST45_a4 | ±45° diagonal actuators on | 4 | 1,855,019 | 0.3604 | 0.3388 | 48 % | -0.0063 | 70 |
+| ACT_UP_a4 | 3 upper actuators on (bent) | 4 | 1,860,732 | 0.2894 | 0.2740 | 45 % | -0.0048 | 69 |
 | rigid_a0 | Rigid | 0 | 1,856,924 | -0.0006 | -0.0000 | – | -0.0000 | 53 |
 | rigid_a4 | Rigid | 4 | 1,859,290 | 0.2866 | 0.2755 | 46 % | -0.0035 | 68 |
 | rigid_a4_h2.2 | Rigid (finer wall mesh) | 4 | 2,000,416 | 0.2865 | 0.2755 | 45 % | -0.0036 | 71 |
@@ -147,7 +147,7 @@ as evidence.
   and size.
 - Spanwise centre of lift ≈ 46 % of semi-span (elliptic 42 %),
   consistent with the VLM span efficiency of 0.98.
-- **Twist morphing confirmed:** the ±45° HASEL shape raises CL at 4° by +0.074 (VLM +0.063). The extra lift
+- **Twist morphing confirmed:** the ±45° actuator shape raises CL at 4° by +0.074 (VLM +0.063). The extra lift
   is concentrated outboard, where the twist is largest (Figure 5.6).
 - **Bending confirmed ineffective:** +0.0029, within the numerical noise.
 - The tip vortex core sits just inboard of the tip, with upwash outboard and downwash inboard (Figure 5.8).
@@ -162,8 +162,8 @@ prism-layered mesh.
 ## Files
 
 In the repository: every `run.cfg`, `history.csv`, `surface.csv` and `log.txt`, the 2-D mesh `cfd/af2d.su2`, and
-`cfd/cfd2d.json` / `cfd/cfd3d.json`. In the [data release](https://github.com/Victor-Kagai/ribless-hasel-morphing-wing/releases/tag/v1.0-data): 3-D meshes (`*.su2`), full volume solutions
+`cfd/cfd2d.json` / `cfd/cfd3d.json`. In the [data release](https://github.com/Victor-Kagai/ribless-morphing-wing/releases/tag/v1.0-data): 3-D meshes (`*.su2`), full volume solutions
 (`vol_solution.vtu`, open in ParaView) and restart files, plus the 2-D volume solutions.
 
 ---
-[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_hasel.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)
+[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_actuators.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)

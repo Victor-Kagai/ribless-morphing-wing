@@ -11,7 +11,7 @@ fea/*.cvg
 fea/*.sta
 fea/spooles.out
 # private drafts (not for the public repo)
-HASEL_Wing_Portfolio_CV_LinkedIn.md
+*_Portfolio_CV_LinkedIn.md
 # build by-products
 __pycache__/
 report/*.html

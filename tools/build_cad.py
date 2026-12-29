@@ -1,9 +1,9 @@
 """
-Parametric CAD of the ribless HASEL wing, built on the OpenCascade kernel (OCP).
+Parametric CAD of the ribless morphing wing, built on the OpenCascade kernel (OCP).
 
 Axes: x chordwise (LE = 0, aft +), y spanwise (root = 0), z up.
-Parts: foam core (with skin), CFRP mid-plane stiffener, 6 HASEL strips, root clamp.
-Outputs: cad/hasel_wing.step (all solids), cad/<part>.stl, figures/02_cad_*.png
+Parts: foam core (with skin), CFRP mid-plane stiffener, 6 actuator strips, root clamp.
+Outputs: cad/ribless_wing.step (all solids), cad/<part>.stl, figures/02_cad_*.png
 """
 import os
 import numpy as np
@@ -62,17 +62,17 @@ def airfoil_solid(span):
 
 
 def strip_solid(xc_mid, side):
-    """HASEL strip that follows the inner skin surface (offset by the gap)."""
-    x = np.linspace(xc_mid * C - P.HASEL_WIDTH / 2, xc_mid * C + P.HASEL_WIDTH / 2, 25)
+    """actuator strip that follows the inner skin surface (offset by the gap)."""
+    x = np.linspace(xc_mid * C - P.ACTR_WIDTH / 2, xc_mid * C + P.ACTR_WIDTH / 2, 25)
     hs = P.naca4_sym(x / C) * C
-    outer = hs - P.HASEL_GAP
-    inner = outer - P.HASEL_THK
+    outer = hs - P.ACTR_GAP
+    inner = outer - P.ACTR_THK
     pts = list(zip(x, side * outer)) + list(zip(x[::-1], side * inner[::-1]))
     poly = BRepBuilderAPI_MakePolygon()
     for px, pz in pts:
-        poly.Add(gp_Pnt(px, P.HASEL_Y0, pz))
+        poly.Add(gp_Pnt(px, P.ACTR_Y0, pz))
     poly.Close()
-    return prism(BRepBuilderAPI_MakeFace(poly.Wire()).Face(), P.HASEL_Y1 - P.HASEL_Y0)
+    return prism(BRepBuilderAPI_MakeFace(poly.Wire()).Face(), P.ACTR_Y1 - P.ACTR_Y0)
 
 
 def box(x0, y0, z0, x1, y1, z1):
@@ -110,9 +110,9 @@ def build():
     oml = airfoil_solid(P.SPAN)
     stiff = box(P.STIFF_X0, 0.0, -P.STIFF_T / 2, P.STIFF_X1, P.SPAN - 0.005, P.STIFF_T / 2)
     strips = {}
-    for i, xc in enumerate(P.HASEL_PAIRS_XC, 1):
-        strips[f"hasel_{i}_upper"] = strip_solid(xc, +1)
-        strips[f"hasel_{i}_lower"] = strip_solid(xc, -1)
+    for i, xc in enumerate(P.ACTR_PAIRS_XC, 1):
+        strips[f"actuator_{i}_upper"] = strip_solid(xc, +1)
+        strips[f"actuator_{i}_lower"] = strip_solid(xc, -1)
     core = BRepAlgoAPI_Cut(oml, stiff).Shape()
     for s in strips.values():
         core = BRepAlgoAPI_Cut(core, s).Shape()
@@ -128,7 +128,7 @@ def main():
     bld = BRep_Builder(); bld.MakeCompound(comp)
     for s in parts.values():
         bld.Add(comp, s)
-    w = STEPControl_Writer(); w.Transfer(comp, STEPControl_AsIs); w.Write(os.path.join(OUT, "hasel_wing.step"))
+    w = STEPControl_Writer(); w.Transfer(comp, STEPControl_AsIs); w.Write(os.path.join(OUT, "ribless_wing.step"))
 
     dens = {"foam_core": P.MAT["foam"][2], "stiffener": P.MAT["cfrp"][2]}
     total = 0.0
@@ -138,7 +138,7 @@ def main():
         StlAPI_Writer().Write(s, os.path.join(OUT, n + ".stl"))
         if n == "root_clamp":
             continue
-        rho = dens.get(n, P.MAT["hasel"][2])
+        rho = dens.get(n, P.MAT["actuator"][2])
         m = volume(s) * rho
         total += m
         print(f"{n:18s} {volume(s)*1e6:10.2f} {m*1e3:8.2f}")
@@ -146,7 +146,7 @@ def main():
     import json
     x = np.linspace(0, 1, 200001)
     oml = np.trapezoid(2 * P.naca4_sym(x), x) * C**2 * P.SPAN
-    summ = {n: dict(volume_m3=volume(s), mass_kg=volume(s) * dens.get(n, P.MAT["hasel"][2]))
+    summ = {n: dict(volume_m3=volume(s), mass_kg=volume(s) * dens.get(n, P.MAT["actuator"][2]))
             for n, s in parts.items() if n != "root_clamp"}
     json.dump(dict(parts=summ, oml_analytic_m3=oml,
                    parts_sum_m3=sum(v["volume_m3"] for v in summ.values())),
@@ -162,7 +162,7 @@ def main():
         allT, allC = [], []
         for n in names:
             T = triangles(parts[n]) * 1e3
-            if n.startswith("hasel"):
+            if n.startswith("actuator"):
                 base = np.array(hc[int(n.split("_")[1]) - 1])
                 T = T + np.array([0, 0, explode if "upper" in n else -explode])
             else:
@@ -182,7 +182,7 @@ def main():
     draw(ax, list(parts), 22, -50, "Assembly (foam core + skin transparent)")
     ax = fig.add_subplot(1, 2, 2, projection="3d")
     draw(ax, [n for n in parts if n not in ("foam_core", "root_clamp")], 28, -50,
-         "Exploded: CFRP stiffener + 3 HASEL pairs (no ribs)", explode=25)
+         "Exploded: CFRP stiffener + 3 actuator pairs (no ribs)", explode=25)
     fig.tight_layout(); fig.savefig(os.path.join(FIG, "02_cad_isometric.png"), dpi=170)
 
     # section drawing
@@ -192,12 +192,12 @@ def main():
     ax.plot(x * 1e3, h * 1e3, "k", lw=1); ax.plot(x * 1e3, -h * 1e3, "k", lw=1)
     ax.fill_between([P.STIFF_X0 * 1e3, P.STIFF_X1 * 1e3], -P.STIFF_T / 2 * 1e3, P.STIFF_T / 2 * 1e3,
                     color="k", label=f"CFRP stiffener {P.STIFF_T*1e3:.1f} mm")
-    for i, xc in enumerate(P.HASEL_PAIRS_XC):
-        xs = np.linspace(xc * C - P.HASEL_WIDTH / 2, xc * C + P.HASEL_WIDTH / 2, 30)
+    for i, xc in enumerate(P.ACTR_PAIRS_XC):
+        xs = np.linspace(xc * C - P.ACTR_WIDTH / 2, xc * C + P.ACTR_WIDTH / 2, 30)
         hs = P.naca4_sym(xs / C) * C
         for sgn in (1, -1):
-            ax.fill_between(xs * 1e3, sgn * (hs - P.HASEL_GAP) * 1e3, sgn * (hs - P.HASEL_GAP - P.HASEL_THK) * 1e3,
-                            color=hc[i][:3], label=f"HASEL pair {i+1} (x/c={xc})" if sgn > 0 else None)
+            ax.fill_between(xs * 1e3, sgn * (hs - P.ACTR_GAP) * 1e3, sgn * (hs - P.ACTR_GAP - P.ACTR_THK) * 1e3,
+                            color=hc[i][:3], label=f"Actuator pair {i+1} (x/c={xc})" if sgn > 0 else None)
     ax.set_aspect("equal"); ax.set_xlabel("x [mm]"); ax.set_ylabel("z [mm]")
     ax.legend(fontsize=7, ncol=3, loc="lower center", bbox_to_anchor=(0.5, 1.0))
     ax.set_title("Ribless section, NACA 0012, c = 120 mm", fontsize=10, pad=40)

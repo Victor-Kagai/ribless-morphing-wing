@@ -1,10 +1,10 @@
-# 06 · Design iteration: getting twist from HASEL actuators
+# 06 · Design iteration: getting twist from soft actuators
 
 > Academic concept study by Victor Kagai, December 2026. Material and actuator properties are labelled assumptions from typical published ranges; nothing has been tested physically. Not a qualified design.
 
 ## 1. The problem
 
-Lift and roll are controlled by **twist** (report 04). The concept in the internship call twists the wing by driving a
+Lift and roll are controlled by **twist** (report 04). The obvious layout twists the wing by driving a
 front pair up and a rear pair down. In this ribless wing that gave only **0.12°**, less than a seventh of
 the twist the air load itself produces (0.84°).
 
@@ -18,7 +18,7 @@ clamped open section converts bimoment into twist very poorly.
 
 What is needed is a **pure torque**. An actuator layer that contracts along +45° on the upper side and −45° on the lower
 side creates in-plane shear strains of opposite sign either side of the mid-plane, which is exactly a twisting curvature.
-Torsional piezo-composite (MFC, macro-fibre composite) actuators use this principle, and it carries over to HASELs as a
+Torsional piezo-composite (MFC, macro-fibre composite) actuators use this principle, and it carries over to electrohydraulic pouches as a
 row of short pouches laid diagonally.
 
 ## 3. Modelling
@@ -61,9 +61,9 @@ modulus, same 10 % strain, same voltage.
 
 ## 5. Recommendation
 
-For a HASEL wing that must twist, use **diagonal (±45°) actuator arrays on opposite faces** rather than chordwise pairs.
+For a soft-actuated wing that must twist, use **diagonal (±45°) actuator arrays on opposite faces** rather than chordwise pairs.
 Keep one set of spanwise strips if pure bending is also wanted. This is the main design recommendation of the study, and the
 first thing to verify on a bench prototype (report 08).
 
 ---
-[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_hasel.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)
+[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_actuators.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)

@@ -1,5 +1,5 @@
 """
-Aerodynamics of the ribless HASEL wing.
+Aerodynamics of the ribless morphing wing.
 
 1. Section polars: NeuralFoil (NACA 0012, Re at V_TEST and V_MAX)
 2. 3-D wing: AeroSandbox vortex-lattice method (VLM), full span 2 x 0.30 m
@@ -105,7 +105,7 @@ def main():
     _, r0 = vlm(base, a0)
     rows = []
     for case, label in [("ACT_UP", "Bend up (3 upper strips)"),
-                        ("ACT_TWIST", "Twist: chordwise pairs (post concept)"),
+                        ("ACT_TWIST", "Twist: chordwise pairs (obvious layout)"),
                         ("ACT_TWIST30", "Twist: +-30 deg diagonal strips"),
                         ("ACT_TWIST45", "Twist: +-45 deg diagonal strips")]:
         if case not in FEA:

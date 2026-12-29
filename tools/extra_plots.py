@@ -33,11 +33,11 @@ def fea_mesh():
     fig, ax = plt.subplots(2, 1, figsize=(11, 6.5), gridspec_kw=dict(height_ratios=[1, 1.6]))
     # section at mid-span, coloured by material
     j = ny // 2
-    cols = {"CFRP": "#333333", "FOAM": "#e8e2c8", "HASEL": "#e4572e"}
+    cols = {"CFRP": "#333333", "FOAM": "#e8e2c8", "ACTR": "#e4572e"}
     import fea_wing as F
     _, _, eset, _, _ = F.build_mesh()
     mat = {}
-    for k in ("CFRP", "FOAM", "HASEL"):
+    for k in ("CFRP", "FOAM", "ACTR"):
         for e in eset[k]:
             mat[e] = k
     eid = lambda i, jj, k: 1 + i + (nx - 1) * (k + (nz - 1) * jj)
@@ -47,7 +47,7 @@ def fea_mesh():
             ax[0].fill(q[:, 0], q[:, 1], facecolor=cols[mat[eid(i, j, k)]], edgecolor="k", lw=0.25)
     ax[0].set_aspect("equal"); ax[0].set_xlabel("x [mm]"); ax[0].set_ylabel("z [mm]")
     ax[0].set_title(f"FEA section mesh at y = {Y[j]:.0f} mm: 10 layers through thickness "
-                    "(black CFRP, red HASEL, cream foam)", fontsize=9)
+                    "(black CFRP, red actuators, cream foam)", fontsize=9)
     # plan view of the upper ply / strips
     for jj in range(ny - 1):
         for i in range(nx - 1):
@@ -55,7 +55,7 @@ def fea_mesh():
             c = cols[mat[eid(i, jj, k)]]
             ax[1].fill([Y[jj], Y[jj + 1], Y[jj + 1], Y[jj]], [X[i], X[i], X[i + 1], X[i + 1]], facecolor=c, edgecolor="k", lw=0.2)
     ax[1].set_xlabel("y [mm]"); ax[1].set_ylabel("x [mm]"); ax[1].invert_yaxis(); ax[1].set_aspect("equal")
-    ax[1].set_title(f"Plan view of the upper HASEL layer: {nx-1} x {ny-1} elements per layer, "
+    ax[1].set_title(f"Plan view of the upper actuator layer: {nx-1} x {ny-1} elements per layer, "
                     f"{len(elems):,} C3D8I elements in total", fontsize=9)
     save(fig, "11_fea_mesh.png")
 
@@ -248,7 +248,7 @@ def morph_bars():
     ax[2].bar(lab, [abs(r["roll_rate_dps"]) for r in rows], color="C2"); ax[2].set_ylabel("steady roll rate [deg/s] @10 m/s")
     for a in ax:
         a.tick_params(axis="x", rotation=20, labelsize=8); a.grid(alpha=.3, axis="y")
-    fig.suptitle("Morphing authority of each HASEL layout (FEA shape -> VLM)", fontsize=10)
+    fig.suptitle("Morphing authority of each actuator layout (FEA shape -> VLM)", fontsize=10)
     save(fig, "19_morphing_authority.png")
 
 

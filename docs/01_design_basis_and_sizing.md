@@ -8,18 +8,27 @@ This report sets out what the wing has to do, the assumptions every later analys
 one structural member, the carbon-fibre stiffener. All the values come from `tools/wing_params.py`, the single source of
 truth for the CAD, FEA, aerodynamics and CFD.
 
-## 2. Origin of the concept
+## 2. Why this project
 
-A public Master 2 internship offer (FEMTO-ST, Besançon, apply by 31 January 2027) asks for a flexible wing that bends and
-twists with **HASEL actuators** (Hydraulically Amplified Self-healing ELectrostatic) and no motors or gears. Its figure
-shows HASEL pairs above and below a central stiffener with a clamped root: one strip on bends the wing up, the other bends
-it down, and opposite commands on chordwise pairs are meant to twist it. This project asks whether that works and how far
-a **ribless** structure can be pushed.
+I had three reasons:
 
-HASEL actuators are polymer pouches filled with a liquid dielectric. Applying several kilovolts zips the electrodes
-together, pushes the liquid into the rest of the pouch, and the pouch shortens like a muscle (Acome et al., *Science*
-2018; Kellaris et al., *Science Robotics* 2018). Their output is commonly modelled as a linear force-stroke law between
-the blocked force F_b and the free strain ε_f.
+1. **Roll control without hinges or servos.** In my UAV guidance and control work, roll comes from ailerons, linkages and
+   servos. A wing that twists itself would do the same job with fewer moving parts.
+2. **A complete aerostructures chain.** I wanted to take one design all the way through CAD, FEA, aeroelasticity and CFD
+   myself, using only open-source tools.
+3. **Curiosity about bird-like morphing wings and soft robotics.** Birds change the shape of the whole wing instead of
+   deflecting a hinged flap, and soft actuators that contract like muscles make that kind of wing worth studying.
+
+The layout studied is the simplest one for a soft-actuated wing: actuator strips above and below a central stiffener,
+with a clamped root. One strip on bends the wing up, the other bends it down, and opposite commands on chordwise pairs are
+meant to twist it. The questions were whether that works, and how far a **ribless** structure can be pushed.
+
+## 2.1 The actuators
+
+The actuators are soft electrohydraulic actuators of the HASEL type (Acome et al., *Science* 2018; Kellaris et al.,
+*Science Robotics* 2018): polymer pouches filled with a liquid dielectric. Applying several kilovolts zips the electrodes
+together, pushes the liquid into the rest of the pouch, and the pouch shortens like a muscle. Their output is commonly
+modelled as a linear force-stroke law between the blocked force F_b and the free strain ε_f.
 
 ## 3. Requirements and envelope
 
@@ -32,7 +41,7 @@ the blocked force F_b and the free strain ε_f.
 | Limit lift | 3.18 N per semi-span | CL 1.0 at 12 m/s |
 | Ultimate lift | 4.76 N | factor of safety 1.5 |
 | Structure | no ribs, no spar box | one mid-plane CFRP plate + foam core + elastomer skin |
-| Actuation | 6 HASEL strips, 3 chordwise pairs | bend up/down and twist |
+| Actuation | 6 actuator strips, 3 chordwise pairs | bend up/down and twist |
 
 ## 4. Material and actuator assumptions
 
@@ -40,9 +49,9 @@ the blocked force F_b and the free strain ε_f.
 |---|---|---|---|---|---|
 | CFRP plate (woven, quasi-isotropic in plane) | 60 GPa | 0.1 | 1550 | 600 MPa | typical woven carbon/epoxy, knocked down |
 | Foam core (flexible PU / silicone) | 0.6 MPa | 0.3 | 60 | 0.15 MPa | shape-giving only |
-| HASEL equivalent layer | 2.0 MPa | 0.45 | 1100 | n/a | derived below |
+| Actuator equivalent layer | 2.0 MPa | 0.45 | 1100 | n/a | derived below |
 
-HASEL strip: width 20 mm, modelled thickness 1.5 mm, span 15–285 mm,
+Actuator strip: width 20 mm, modelled thickness 1.5 mm, span 15–285 mm,
 0.3 mm of foam between strip and skin. Assumed performance at 8 kV: free strain
 ε_f = 10 %, blocked force F_b = 6 N per strip.
 
@@ -71,7 +80,7 @@ Section bending stiffness of the baseline (1.0 mm plate):
 |---|---|---|
 | CFRP plate | 0.4200 | 95.7 % |
 | Foam core | 0.0084 | 1.9 % |
-| HASEL strips (parallel axis) | 0.0106 | 2.4 % |
+| actuator strips (parallel axis) | 0.0106 | 2.4 % |
 | **Total** | **0.4390** | |
 
 Three upper strips at full voltage apply M = Σ E_h A_h ε_f h = 96.9 N·mm, giving curvature κ = M/EI = 0.221 1/m over
@@ -80,7 +89,7 @@ moment is 0.714 N·m and the plate stress 49 MPa.
 
 ### Thickness trade
 
-| Stiffener t [mm] | EI [N m²] | HASEL tip [mm] | Limit-load tip [mm] | Root stress at ultimate [MPa] | Reserve factor |
+| Stiffener t [mm] | EI [N m²] | Actuation tip [mm] | Limit-load tip [mm] | Root stress at ultimate [MPa] | Reserve factor |
 |---|---|---|---|---|---|
 | 0.5 | 0.072 | 54.9 | 149.8 | 150 | 4.0 |
 | 0.6 | 0.110 | 35.8 | 97.6 | 117 | 5.1 |
@@ -102,4 +111,4 @@ critical (reserve factor above 8 for every thickness above 0.8 mm), so the thick
 **1.0 mm**, giving about 8 % of span tip deflection at limit load and about 9 mm of actuation stroke.
 
 ---
-[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_hasel.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)
+[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_actuators.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)

@@ -9,7 +9,7 @@
 | Solver | CalculiX (ccx 2.x, conda-forge), SPOOLES direct solver, linear static and *FREQUENCY |
 | Elements | C3D8I (8-node brick with incompatible modes: accurate in bending even one element thick) |
 | Mesh | 36,000 elements, 40,931 nodes, structured and layer-conforming, written by `tools/fea_wing.py` |
-| Through-thickness layers | 10: gap, HASEL, foam, foam, CFRP, CFRP, foam, foam, HASEL, gap |
+| Through-thickness layers | 10: gap, actuator, foam, foam, CFRP, CFRP, foam, foam, actuator, gap |
 | Chordwise / spanwise | ≈2 mm / 5 mm, with nodes on every strip and stiffener edge |
 | Units | mm, N, MPa, tonne, s |
 | Boundary condition | all nodes of the root face fixed in x, y, z (clamp) |
@@ -19,14 +19,14 @@ Where the airfoil is thinner than the stack of fixed-thickness layers (near the 
 stiffener), the layer thicknesses are scaled down in proportion so the mesh stays valid. All material there is foam.
 
 
-![Figure 3.1 FEA mesh: section at mid-span coloured by material, and plan view of the upper HASEL layer.](../figures/11_fea_mesh.png)
+![Figure 3.1 FEA mesh: section at mid-span coloured by material, and plan view of the upper actuator layer.](../figures/11_fea_mesh.png)
 
-*Figure 3.1 FEA mesh: section at mid-span coloured by material, and plan view of the upper HASEL layer.*
+*Figure 3.1 FEA mesh: section at mid-span coloured by material, and plan view of the upper actuator layer.*
 
 
-## 2. HASEL actuation: thermal analogy
+## 2. Actuation: thermal analogy
 
-Each strip uses material `HASEL` with an orthotropic expansion coefficient (0, 1, 0) in its local axes, i.e. it can only
+Each strip uses material `ACTR` with an orthotropic expansion coefficient (0, 1, 0) in its local axes, i.e. it can only
 change length along local direction 2. A step applies a nodal "temperature" of −ε to the nodes of the active strips (inactive
 strips stay at 0; neighbouring foam has zero expansion, so shared nodes do no harm). With the equivalent modulus from
 report 01, a fully blocked strip produces F_b and a free strip shortens by ε_f, reproducing the linear actuator law.
@@ -46,7 +46,7 @@ nodal tributary area and normalised to the total lift.
 | Check | FEA | Reference | Difference |
 |---|---|---|---|
 | 1 N tip load on stiffener edge (VAL_TIP) | 19.569 mm | PL³/3EI = 19.491 mm | +0.4 % |
-| 3 upper HASELs (ACT_UP) | 9.95 mm | beam theory 8.94 mm | +11 % |
+| 3 upper actuators (ACT_UP) | 9.95 mm | beam theory 8.94 mm | +11 % |
 | Symmetry: ACT_UP vs ACT_DOWN | +9.953 / -9.953 mm | equal and opposite | exact |
 | Load equilibrium (AERO_ULT) | forces normalised to 4.763 N | | exact by construction |
 
@@ -55,7 +55,7 @@ than a beam, and the strips' own stiffness and the foam shear lag differ from th
 
 ## 5. Results
 
-| Case | What is applied | Tip w [mm] | Tip twist [°] | CFRP σ_vM [MPa] | Foam σ_vM [MPa] | Foam p99 [MPa] | HASEL σ_vM [MPa] | Foam shear [MPa] |
+| Case | What is applied | Tip w [mm] | Tip twist [°] | CFRP σ_vM [MPa] | Foam σ_vM [MPa] | Foam p99 [MPa] | Actuator σ_vM [MPa] | Foam shear [MPa] |
 |---|---|---|---|---|---|---|---|---|
 | ACT_UP | 3 upper strips, ε = −10 % | +9.95 | +0.08 | 6.35 | 0.0475 | 0.0353 | 0.208 | 0.0225 |
 | ACT_DOWN | 3 lower strips, ε = −10 % | -9.95 | -0.08 | 6.35 | 0.0475 | 0.0353 | 0.208 | 0.0225 |
@@ -119,7 +119,7 @@ that the tip deflection would be far outside the linear range, so the practical 
 
 
 Frequencies [Hz]: **7.0, 43.9, 55.1, 121.9, 166.7, 233.1**. Mode 1 is first spanwise bending; the higher modes mix torsion, chordwise plate bending and second bending (Figure 3.5). Mode 1
-limits how fast the HASELs (millisecond response) can usefully drive the wing. Mode 2 is high relative to
+limits how fast the actuators (millisecond response) can usefully drive the wing. Mode 2 is high relative to
 the tunnel speed (reduced frequency k = ωc/2V ≈ 1.4 at 12 m/s), so classical
 bending-torsion flutter is not expected below the static divergence speed.
 
@@ -127,7 +127,7 @@ bending-torsion flutter is not expected below the static divergence speed.
 
 - Linear and small-deflection. The ultimate tip deflection (29 mm, 10 % of span)
   is at the edge of that range; a geometrically nonlinear (NLGEOM) run is the next refinement.
-- The HASEL model is a linear equivalent layer, with no electrostatic pull-in, hysteresis or rate effects, and no change
+- The actuator model is a linear equivalent layer, with no electrostatic pull-in, hysteresis or rate effects, and no change
   in thickness while zipping.
 - CFRP modelled as isotropic in plane (quasi-isotropic layup); foam as linear elastic.
 - The skin is lumped with the foam.
@@ -135,8 +135,8 @@ bending-torsion flutter is not expected below the static divergence speed.
 ## 9. Files
 
 `fea/*.inp` (input decks), `fea/fea_results.json` (all extracted numbers), `fea/mesh.npz` (mesh arrays). Full `.dat`/`.frd`
-result files are in the [data release](https://github.com/Victor-Kagai/ribless-hasel-morphing-wing/releases/tag/v1.0-data) (`fea_results_full.tar.xz`). Open `.frd` with CalculiX GraphiX (cgx)
+result files are in the [data release](https://github.com/Victor-Kagai/ribless-morphing-wing/releases/tag/v1.0-data) (`fea_results_full.tar.xz`). Open `.frd` with CalculiX GraphiX (cgx)
 or ParaView (with the CCX reader).
 
 ---
-[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_hasel.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)
+[Back to README](../README.md) · Reports: [01](01_design_basis_and_sizing.md) · [02](02_cad_model.md) · [03](03_finite_element_analysis.md) · [04](04_aerodynamics_and_aeroelasticity.md) · [05](05_cfd.md) · [06](06_design_iteration_diagonal_actuators.md) · [07](07_verification_and_validation.md) · [08](08_test_plan_and_next_steps.md) · [09](09_reproduction_guide.md)
