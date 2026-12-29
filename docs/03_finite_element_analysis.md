@@ -118,10 +118,12 @@ that the tip deflection would be far outside the linear range, so the practical 
 *Figure 3.5 First six mode shapes.*
 
 
-Frequencies [Hz]: **7.0, 43.9, 55.1, 121.9, 166.7, 233.1**. Mode 1 is first spanwise bending; the higher modes mix torsion, chordwise plate bending and second bending (Figure 3.5). Mode 1
-limits how fast the actuators (millisecond response) can usefully drive the wing. Mode 2 is high relative to
-the tunnel speed (reduced frequency k = ωc/2V ≈ 1.4 at 12 m/s), so classical
-bending-torsion flutter is not expected below the static divergence speed.
+Frequencies [Hz]: **7.0, 43.9, 55.1, 121.9, 166.7, 233.1**. Mode 1 is first spanwise bending and mode 2 second bending: their ratio,
+6.22, is close to the clamped-beam value 6.27. Mode 3 is the first torsion mode; the higher modes
+mix torsion and chordwise plate bending (Figure 3.5). Mode 1 limits how fast the actuators (millisecond response) can
+usefully drive the wing. The first torsion mode is high relative to the tunnel speed (reduced frequency
+k = ωc/2V ≈ 1.7 at 12 m/s), and it is 8× the first
+bending frequency, so classical bending-torsion flutter is not expected below the static divergence speed.
 
 ## 8. Limitations
 

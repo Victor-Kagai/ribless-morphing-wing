@@ -341,10 +341,12 @@ that the tip deflection would be far outside the linear range, so the practical 
 
 {fig("12_fea_mode_shapes.png", "Figure 3.5 First six mode shapes.")}
 
-Frequencies [Hz]: **{modes}**. Mode 1 is first spanwise bending; the higher modes mix torsion, chordwise plate bending and second bending (Figure 3.5). Mode 1
-limits how fast the actuators (millisecond response) can usefully drive the wing. Mode 2 is high relative to
-the tunnel speed (reduced frequency k = ωc/2V ≈ {2*np.pi*FEA['MODES'][1]*P.CHORD/2/P.V_MAX:.1f} at {P.V_MAX:g} m/s), so classical
-bending-torsion flutter is not expected below the static divergence speed.
+Frequencies [Hz]: **{modes}**. Mode 1 is first spanwise bending and mode 2 second bending: their ratio,
+{FEA['MODES'][1]/FEA['MODES'][0]:.2f}, is close to the clamped-beam value 6.27. Mode 3 is the first torsion mode; the higher modes
+mix torsion and chordwise plate bending (Figure 3.5). Mode 1 limits how fast the actuators (millisecond response) can
+usefully drive the wing. The first torsion mode is high relative to the tunnel speed (reduced frequency
+k = ωc/2V ≈ {2*np.pi*FEA['MODES'][2]*P.CHORD/2/P.V_MAX:.1f} at {P.V_MAX:g} m/s), and it is {FEA['MODES'][2]/FEA['MODES'][0]:.0f}× the first
+bending frequency, so classical bending-torsion flutter is not expected below the static divergence speed.
 
 ## 8. Limitations
 
@@ -856,6 +858,7 @@ aeroelasticity → CFD) on open-source tools; and curiosity about bird-like morp
 |---|---|---|
 {reps}
 | – | **Full project report** (all disciplines, 10 pages) | [PDF](report/Kagai_2026_Ribless_Morphing_Wing_Report.pdf) · [DOCX](report/Ribless_Morphing_Wing_Report.docx) |
+| – | **Compendium** (complete record: design journal, theory, worked calculations, every drawing, per-case atlases, all data, solver inputs, full source code) | [PDF](report/Kagai_2026_Ribless_Morphing_Wing_Compendium.pdf) |
 
 ## Gallery
 
@@ -868,9 +871,9 @@ cad/       STEP assembly + STL per part
 fea/       CalculiX input decks (*.inp), extracted results (fea_results.json), mesh arrays
 aero/      NeuralFoil + VLM + aeroelastic results (aero_results.json)
 cfd/       SU2 configs, convergence histories, surface data, 2-D mesh, cfd2d.json / cfd3d.json
-figures/   every figure (PNG, 160 dpi)
+figures/   every figure (PNG); figures/atlas/ per-case sheets used by the compendium
 docs/      detailed reports (Markdown + PDF)
-report/    full project report (DOCX + PDF)
+report/    full project report (DOCX + PDF) and the compendium (PDF)
 ```
 
 Large files (3-D CFD meshes and volume solutions, restart files, full FEA results; about 0.5 GB compressed) are in the

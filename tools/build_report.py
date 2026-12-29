@@ -220,7 +220,8 @@ para("The foam core is the most highly used material, and it is loaded by the ac
 H("5.2  Natural frequencies", 2)
 para("First six modes [Hz]: " + ", ".join(f"{v:.1f}" for v in FEA["MODES"]) + ". The first bending mode at "
      f"{FEA['MODES'][0]:.1f} Hz sets the bandwidth at which the actuators (which respond in milliseconds) can usefully drive "
-     "the wing; the torsion-type modes are above 40 Hz, giving a high reduced frequency at tunnel speeds, so classical "
+     f"the wing. Mode 2 ({FEA['MODES'][1]:.1f} Hz) is second bending (ratio {FEA['MODES'][1]/FEA['MODES'][0]:.2f}, clamped beam 6.27) and "
+     f"mode 3 ({FEA['MODES'][2]:.1f} Hz) the first torsion mode. Its high reduced frequency at tunnel speeds means classical "
      "bending-torsion flutter is not expected below the divergence speed.")
 
 H("6  Design iteration: getting twist from soft actuators", 1)

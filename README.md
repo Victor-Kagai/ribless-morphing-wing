@@ -47,6 +47,7 @@ aeroelasticity → CFD) on open-source tools; and curiosity about bird-like morp
 | 08 | [Test plan and next steps](docs/08_test_plan_and_next_steps.md) | [PDF](docs/pdf/08_test_plan_and_next_steps.pdf) |
 | 09 | [Reproduction guide](docs/09_reproduction_guide.md) | [PDF](docs/pdf/09_reproduction_guide.pdf) |
 | – | **Full project report** (all disciplines, 10 pages) | [PDF](report/Kagai_2026_Ribless_Morphing_Wing_Report.pdf) · [DOCX](report/Ribless_Morphing_Wing_Report.docx) |
+| – | **Compendium** (complete record: design journal, theory, worked calculations, every drawing, per-case atlases, all data, solver inputs, full source code) | [PDF](report/Kagai_2026_Ribless_Morphing_Wing_Compendium.pdf) |
 
 ## Gallery
 
@@ -73,9 +74,9 @@ cad/       STEP assembly + STL per part
 fea/       CalculiX input decks (*.inp), extracted results (fea_results.json), mesh arrays
 aero/      NeuralFoil + VLM + aeroelastic results (aero_results.json)
 cfd/       SU2 configs, convergence histories, surface data, 2-D mesh, cfd2d.json / cfd3d.json
-figures/   every figure (PNG, 160 dpi)
+figures/   every figure (PNG); figures/atlas/ per-case sheets used by the compendium
 docs/      detailed reports (Markdown + PDF)
-report/    full project report (DOCX + PDF)
+report/    full project report (DOCX + PDF) and the compendium (PDF)
 ```
 
 Large files (3-D CFD meshes and volume solutions, restart files, full FEA results; about 0.5 GB compressed) are in the

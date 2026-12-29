@@ -16,6 +16,7 @@ REP = os.path.join(ROOT, "report")
 OUTPDF = os.path.join(REP, "Kagai_2026_Ribless_Morphing_Wing_Compendium.pdf")
 FEA, AE, C2, C3, C3OLD = D.FEA, D.AE, D.C2, D.C3, D.C3OLD
 ATL = json.load(open(os.path.join(ROOT, "figures", "atlas", "atlas_info.json")))
+EXT = json.load(open(os.path.join(ROOT, "figures", "atlas", "extra_info.json")))
 TITLE = "Ribless Morphing Wing: Twist Control with Soft Actuators"
 esc = html.escape
 t45, tch, up, au = D.t45, D.tch, D.up, D.au
@@ -351,7 +352,7 @@ Helmbold's formula for the lift slope of a straight wing of aspect ratio AR from
 """)
     eq("CL_α = a₀ / ( √(1 + (a₀/(π AR))²) + a₀/(π AR) )")
     md("""
-With a₀ = 2π and AR = 5 this gives 4.38 /rad. Thickness raises the inviscid section slope roughly to 2π(1 + 0.77 t/c),
+With a₀ = 2π and AR = 5 this gives 4.25 /rad. Thickness raises the inviscid section slope roughly to 2π(1 + 0.77 t/c),
 about 9 % for 12 % thickness, which the thin-surface VLM omits; the 3-D Euler CFD includes it.
 
 Roll damping of a rectangular wing is approximated by Cl_p ≈ −CL_α/6 (strip theory with elliptic loading), giving the
@@ -387,6 +388,65 @@ boundary layer. This lets the model capture laminar separation bubbles and bypas
 drag). The Kutta condition, smooth flow off the sharp trailing edge, is not part of the equations: it emerges from
 numerical dissipation in the trailing-edge cells, which is why the trailing-edge resolution set the lift (Chapter VII).
 """)
+
+
+def calcs():
+    H(1, "10. Worked hand calculations")
+    para("Every key number in the study, worked by hand from the parameters, so that each can be checked with a calculator.")
+    Re10 = P.RHO * P.V_TEST * P.CHORD / P.MU; Re12 = P.RHO * P.V_MAX * P.CHORD / P.MU
+    q10, q12 = 0.5 * P.RHO * P.V_TEST**2, 0.5 * P.RHO * P.V_MAX**2
+    EI, EIs, EIf, EIh = BT.section(P.STIFF_T)
+    a, M, k = BT.actuation_tip(P.STIFF_T)
+    b = P.SPAN; L0 = (P.ACTR_Y1 - P.ACTR_Y0)
+    d_l, M_l, s_l = BT.aero_tip(P.STIFF_T, LIM); d_u, M_u, s_u = BT.aero_tip(P.STIFF_T, ULT)
+    w_s = (P.STIFF_X1 - P.STIFF_X0)
+    steps = [
+     ("Reynolds number", f"Re = ρVc/μ = {P.RHO} × {P.V_TEST:g} × {P.CHORD} / {P.MU} = {Re10:,.0f}   (at {P.V_MAX:g} m/s: {Re12:,.0f})"),
+     ("Dynamic pressure", f"q = ½ρV² = 0.5 × {P.RHO} × {P.V_TEST:g}² = {q10:.2f} Pa   (at {P.V_MAX:g} m/s: {q12:.2f} Pa)"),
+     ("Limit lift", f"L_lim = CL_lim · q₁₂ · S = {P.CL_LIMIT} × {q12:.2f} × {P.AREA:.4f} = {LIM:.3f} N"),
+     ("Ultimate lift", f"L_ult = 1.5 × {LIM:.3f} = {ULT:.3f} N"),
+     ("Plate bending stiffness", f"EI_s = E b t³/12 = {P.MAT['cfrp'][0]:.3g} × {w_s:.3f} × ({P.STIFF_T})³ / 12 = {EIs:.4f} N·m²"),
+     ("Strip stiffness (parallel axis)", f"EI_h = Σ 2 E_h A_h h² = {EIh:.4f} N·m²;  foam EI_f = {EIf:.4f} N·m²;  total EI = {EI:.4f} N·m²"),
+     ("Actuator moment, 3 upper strips", "M = Σ F_b h_i = " + " + ".join(f"{P.ACTR_BLOCKED_FORCE:g}×{P.actuator_arm(x)*1e3:.2f}" for x in P.ACTR_PAIRS_XC) + f" = {M*1e3:.1f} N·mm"),
+     ("Curvature", f"κ = M/EI = {M:.4f} / {EI:.4f} = {k:.3f} 1/m"),
+     ("Actuation tip deflection", f"δ = κ L_s (b − (y₀+y₁)/2) = {k:.3f} × {L0:.3f} × ({b} − {(P.ACTR_Y0+P.ACTR_Y1)/2:.3f}) = {a*1e3:.2f} mm  (FEA {up['tip_mm']:.2f} mm)"),
+     ("Limit-load tip deflection (uniform)", f"δ = (L/b) b⁴ / 8EI = {LIM:.3f} × {b}³ / (8 × {EI:.4f}) = {d_l*1e3:.1f} mm"),
+     ("Ultimate root moment and stress", f"M = L b/2 = {M_u:.4f} N·m;  σ = M E_s (t/2) / EI = {s_u/1e6:.1f} MPa for a uniform load. Elliptic loading moves the lift inboard (centroid 4b/3π instead of b/2), giving {s_u/1e6*8/(3*np.pi):.1f} MPa. FEA: {au['cfrp_vm_max']:.1f} MPa; the rest of the gap is load sharing by the foam and skin and plate action that the beam model omits"),
+     ("Reserve factor, plate", f"RF = {D.ALLOW_C:.0f} / {au['cfrp_vm_max']:.1f} = {D.ALLOW_C/au['cfrp_vm_max']:.1f}"),
+     ("Verification tip load", f"δ = PL³/3EI with P = 1 N at y = 295 mm: {FEA['VAL_TIP']['beam_mm']:.3f} mm (FEA {FEA['VAL_TIP']['fea_mm']:.3f} mm)"),
+     ("Equivalent actuator modulus", f"E_h = F_b/(A ε_f) = {P.ACTR_BLOCKED_FORCE:g} / ({P.ACTR_AREA:.1e} × {P.ACTR_FREE_STRAIN}) = {P.ACTR_E/1e6:.2f} MPa"),
+     ("Helmbold lift slope", f"a₀ = 2π, AR = {AE['vlm_rigid']['AR']:.0f}: CL_α = {2*np.pi/(np.sqrt(1+(2/AE['vlm_rigid']['AR'])**2)+2/AE['vlm_rigid']['AR']):.3f} /rad (VLM {AE['vlm_rigid']['CLa']:.3f})"),
+     ("Thickness correction", f"× (1 + 0.77 × 0.12) = × 1.092 → {2*np.pi*1.092/(np.sqrt(1+(2*1.092/AE['vlm_rigid']['AR'])**2)+2*1.092/AE['vlm_rigid']['AR']):.3f} /rad; 3-D Euler secant slope 0–4°: {C3['rigid_a4']['CL']/np.radians(4):.3f} /rad"),
+     ("Divergence speed", f"V_D = √(2 q_D/ρ) = √(2 × {AE['aeroelastic']['qD']:.0f} / {P.RHO}) = {np.sqrt(2*AE['aeroelastic']['qD']/P.RHO):.1f} m/s"),
+     ("Stall-limited lift", f"L_max = 0.9 cl_max q S = {AE['clmax3d']:.3f} × {q12:.2f} × {P.AREA:.4f} = {AE['clmax3d']*q12*P.AREA:.2f} N at {P.V_MAX:g} m/s"),
+     ("Speed at which stall lift equals structural limit", f"V = √(2 L_s / (ρ S CL_max)) = √(2 × {AE['capacity']['struct_limit_N']:.1f} / ({P.RHO} × {P.AREA:.4f} × {AE['clmax3d']:.3f})) = {np.sqrt(2*AE['capacity']['struct_limit_N']/(P.RHO*P.AREA*AE['clmax3d'])):.1f} m/s"),
+     ("Roll rate, ±45° layout", f"pb/2V = −Cl/Cl_p = {abs(m45['pb2V']):.4f} → p = {abs(m45['pb2V']):.4f} × 2 × {P.V_TEST:g} / {2*P.SPAN} = {abs(m45['pb2V'])*2*P.V_TEST/(2*P.SPAN):.3f} rad/s = {abs(m45['roll_rate_dps']):.1f} °/s"),
+     ("Second bending frequency check", f"f₂/f₁ = {FEA['MODES'][1]:.2f}/{FEA['MODES'][0]:.2f} = {FEA['MODES'][1]/FEA['MODES'][0]:.2f} (clamped Euler-Bernoulli beam: (4.694/1.875)² = 6.27)"),
+     ("First bending frequency check", f"f₁ = (1.875²/2π) √(EI/(m′ b⁴)) with m′ = {0.10864/P.SPAN:.3f} kg/m: {(1.875**2/(2*np.pi))*np.sqrt(EI/(0.10864/P.SPAN*P.SPAN**4)):.1f} Hz (FEA {FEA['MODES'][0]:.2f} Hz)"),
+    ]
+    table([["#", "Quantity", "Working"]] + [[i + 1, a_, b_] for i, (a_, b_) in enumerate(steps)], "Worked calculations.", cls="small")
+    para("The beam estimate of the first frequency uses the CAD mass spread uniformly; the FEA mass is distributed along the "
+         "real chord and the strips stop 15 mm short of each end, so agreement to within about 10 % is what to expect.")
+
+
+def qa():
+    H(1, "11. Questions a reviewer will ask")
+    qs = [
+     ("Why no ribs at all? Real wings need them.", "Ribs keep the skin shape under air pressure and transfer loads into spars. Here the foam core does that job continuously, at a mass cost of a few grams at this scale. Ribs would also block the actuators and stiffen the section in torsion, which is the opposite of what a twisting wing needs."),
+     ("Why put the stiffener on the mid-plane, the least efficient place for bending stiffness?", "Because the actuators need lever arm. Putting the plate on the mid-plane leaves the outer part of the section for the strips, and a mid-plane plate is stiff in bending yet easily twisted, which the diagonal actuators exploit."),
+     ("Is the actuator model credible?", f"It is the simplest model that reproduces the two measured quantities of an electrohydraulic actuator, blocked force and free strain. It ignores pull-in, hysteresis and rate effects. The actuation numbers scale linearly with the assumed {P.ACTR_BLOCKED_FORCE:g} N blocked force, so the first test is to measure that."),
+     ("Why should I believe the 19× twist gain?", f"It does not depend on the actuator force (it is a ratio of two cases with the same strips), it is explained by plate theory, and the ±30° case matches the sin 2θ prediction to three decimals ({FEA['ACT_TWIST30']['tip_twist_deg']/t45['tip_twist_deg']:.3f} vs 0.866)."),
+     ("Why Euler for the 3-D CFD instead of RANS?", "Lift and spanwise load in attached flow are inviscid quantities, so Euler predicts them well, and a 3-D RANS mesh with prism layers would need an order of magnitude more cells than this laptop can run in reasonable time. The cost is no drag, which the reports state openly."),
+     ("Your 2-D CFD and NeuralFoil disagree. Which is right?", "Neither can be called definitive at Re 81k. NeuralFoil (XFOIL-based) tends to over-predict lift and cl_max; steady RANS-LM tends to under-predict lift. The design uses NeuralFoil; using SU2 instead would reduce twist effectiveness by about 9 % and strengthen the stall-limited conclusion. A tunnel polar settles it."),
+     ("The ultimate tip deflection is 10 % of span. Is linear FEA valid?", "It is at the edge. Geometric stiffening would reduce the deflection slightly and the stresses are far below allowable either way, so no conclusion changes, but an NLGEOM run is listed as the first modelling upgrade."),
+     ("Wash-in sounds dangerous.", f"It is, at high speed: wash-in is what produces divergence. Here divergence is at {AE['aeroelastic']['VD']:.0f} m/s against a top speed of {P.V_MAX:g} m/s. For a faster vehicle the stiffener (elastic axis) would move forward to c/4 or ahead of it."),
+     ("How heavy is it compared with a conventional wing?", f"About {json.load(open(os.path.join(ROOT, 'cad', 'cad_summary.json')))['parts_sum_m3'] and sum(v['mass_kg'] for v in json.load(open(os.path.join(ROOT, 'cad', 'cad_summary.json')))['parts'].values())*1e3:.0f} g per semi-span before skin and wiring, most of it actuator liquid. A balsa-and-servo wing of this size would be lighter; the case for this wing is fewer moving parts and continuous shape change, not mass."),
+     ("Could the same wing fly?", "Not as it stands. It needs a high-voltage supply (several kV), a lighter actuator design, a fatigue and humidity assessment of the pouches, and dynamic testing. The study is a structural and aerodynamic feasibility check."),
+     ("What would you test first?", "One actuator strip on a load frame (force-stroke-voltage), then a bench demonstrator of both layouts with laser and DIC measurement of bending and twist. That isolates the actuator assumption before any wind-tunnel time is spent."),
+     ("What did you get wrong along the way?", "The first 3-D mesh gave mesh-dependent lift (trailing edge too coarse), the first RANS setup diverged, and several plotting and unit slips were caught by checks. Chapter 2 lists them, and the verification report tabulates every fix."),
+    ]
+    for q_, a_ in qs:
+        H(3, q_); para(a_)
 
 
 # =====================================================================================
@@ -460,6 +520,15 @@ def part5_fea():
     H(2, "Spanwise twist on the stiffener, all cases [°]")
     table([["y [mm]"] + cases] + [[f"{y[i]:.0f}"] + [f"{FEA[c]['span_twist'][i]:+.4f}" for c in cases] for i in range(len(y))],
           "Twist θ(y) between x = 12 and 96 mm, nose-up positive.", cls="small")
+    H(2, "Spanwise stress lines")
+    sl = EXT["stress_lines"]; xm = sl["x_mm"]
+    for c, rows in sl["rows"].items():
+        table([["y [mm]"] + [f"σ_yy CFRP top, x={v:.0f} mm [MPa]" for v in xm] + ["foam σ_vM max [MPa]", "actuator σ_vM max [MPa]"]] +
+              [[f"{r[0]:.1f}"] + [("–" if (v != v) else f"{v:+.3f}") for v in r[1:4]] + [f"{r[4]:.4f}", f"{r[5]:.4f}"] for r in rows],
+              f"{c}: spanwise stress in the upper CFRP element layer at three chord positions, and section maxima in foam and actuators.", cls="small")
+    H(2, "Mode shapes, one page per mode")
+    for mo in EXT["modes"]:
+        figure(f"figures/atlas/M_mode{mo['n']}.png", f"Mode {mo['n']}, {mo['f']:.2f} Hz: {mo['kind']}.")
     H(2, "Modal results")
     table([["Mode", "Frequency [Hz]", "ω [rad/s]", "Reduced frequency at 12 m/s, k = ωc/2V", "Period [ms]"]] +
           [[i + 1, f"{f:.3f}", f"{2*np.pi*f:.1f}", f"{2*np.pi*f*P.CHORD/2/P.V_MAX:.3f}", f"{1000/f:.2f}"] for i, f in enumerate(FEA["MODES"])],
@@ -487,6 +556,9 @@ def part6_aero():
           [[V, f"{0.5*P.RHO*V**2:.1f}", f"{e:.5f}", f"{1/(1-0.5*P.RHO*V**2/ae['qD']):.5f}", f"{tw:.4f}", f"{w:.2f}"]
            for V, e, tw, w in zip(ae["V"], ae["eff"], ae["tip_twist"], ae["tip_w_mm"])],
           "Static aeroelastic iteration at α = 4°, against the one-parameter divergence fit.", cls="small")
+    vs = EXT["vlm_span"]
+    table([["α [°]"] + [f"{v:.0f}" for v in vs["y_mm"]]] + [[a_] + [f"{v:.4f}" for v in vs["cl"][a_]] for a_ in vs["cl"]],
+          "VLM section lift coefficient c_l(y) at each angle (rigid wing; columns are spanwise bin centres in mm).", cls="small")
     cap = AE["capacity"]
     table([["V [m/s]", "Stall-limited lift [N]", "Structural limit [N]", "Limiting factor"]] +
           [[f"{V:.1f}", f"{L:.2f}", f"{cap['struct_limit_N']:.1f}", "stall" if L < cap["struct_limit_N"] else "structure"]
@@ -523,6 +595,17 @@ def part7_cfd():
         figure(f"figures/atlas/C3_{run}.png", f"3-D Euler surface pressure, {run}.")
         st, cn = ATL["c3"][run]["st"], ATL["c3"][run]["cn"]
         table([["y [mm]"] + [f"{v:.0f}" for v in st], ["c_n"] + [f"{v:.4f}" for v in cn]], "Section normal-force coefficient along the span.", cls="small")
+    H(2, "Wall resolution and 2-D mesh quality")
+    figure("figures/atlas/MESH_2d_quality.png", "Wall y+ along the upper surface for every angle, and the 2-D cell aspect-ratio distribution.")
+    table([["α [°]", "wall nodes", "y+ mean", "y+ 95th pct", "y+ max"]] +
+          [[a_, v["n"], f"{v['mean']:.3f}", f"{v['p95']:.3f}", f"{v['max']:.3f}"] for a_, v in EXT["yplus"].items()], "First-cell y+ statistics.", cls="narrow")
+    m2 = EXT["mesh2d"]
+    table([["Points", "Cells", "Quads", "Triangles", "Max aspect ratio", "Median aspect ratio", "Smallest cell [m²]", "Largest cell [m²]"],
+           [f"{m2['points']:,}", f"{m2['cells']:,}", f"{m2['quads']:,}", f"{m2['tris']:,}", f"{m2['ar_max']:.1f}", f"{m2['ar_median']:.2f}", f"{m2['area_min_m2']:.2e}", f"{m2['area_max_m2']:.2e}"]],
+          "2-D mesh statistics.", cls="small")
+    H(2, "Convergence history of every run")
+    for r in sorted(glob.glob(os.path.join(ROOT, "figures", "atlas", "CV_*.png"))):
+        figure(os.path.relpath(r, ROOT), f"Residuals, lift and drag history, {os.path.basename(r)[3:-4]}.")
     H(2, "Convergence summary")
     rows = [["Run", "Iterations", "Final rms[P]", "Final CL", "CL change over last 50 its"]]
     for case in sorted(glob.glob(os.path.join(ROOT, "cfd", "2d_*")) + glob.glob(os.path.join(ROOT, "cfd", "3d_*"))):
@@ -631,6 +714,36 @@ def appendices():
         txt = json.dumps(json.load(open(os.path.join(ROOT, f))), indent=1)
         txt = re.sub(r"\[\s*([^\[\]]{0,4000}?)\s*\]", lambda m: "[" + " ".join(m.group(1).split()) + "]", txt)
         code(txt)
+    H(1, "D2. Complete 2-D surface data")
+    for a_ in [0, 2, 4, 6, 8, 10]:
+        d = np.genfromtxt(os.path.join(ROOT, "cfd", f"2d_a{a_}", "surface.csv"), delimiter=",", names=True)
+        o = np.argsort(np.arctan2(d["y"], d["x"] - 0.5 * P.CHORD))
+        rows = [["x/c", "y/c", "Cp", "u/V∞", "v/V∞", "x/c ", "y/c ", "Cp ", "u/V∞ ", "v/V∞ "]]
+        recs = [[f"{d['x'][i]/P.CHORD:.5f}", f"{d['y'][i]/P.CHORD:+.5f}", f"{2*d['Pressure'][i]:+.4f}", f"{d['Velocity_x'][i]:+.4f}", f"{d['Velocity_y'][i]:+.4f}"] for i in o]
+        hh = (len(recs) + 1) // 2
+        for i in range(hh):
+            rows.append(recs[i] + (recs[i + hh] if i + hh < len(recs) else [""] * 5))
+        H(2, f"α = {a_}°: all {len(recs)} wall nodes")
+        table(rows, f"Surface data at α = {a_}° (ordered around the airfoil; body axes).", cls="small")
+    H(1, "D3. 3-D chordwise pressure at six stations, every run")
+    for run in sorted(ATL["c3"]):
+        d = np.genfromtxt(os.path.join(ROOT, "cfd", run, "surface.csv"), delimiter=",", names=True)
+        x, y, z, cp = d["x"] / P.CHORD, d["y"] * 1e3, d["z"], 2 * d["Pressure"]
+        H(2, run)
+        cols, rows = [], []
+        xi = 0.5 * (1 - np.cos(np.linspace(0, np.pi, 26)))
+        st = [30, 90, 150, 210, 260, 290]
+        for yy in st:
+            mm = np.abs(y - yy) < 2.5
+            xs, zs, cps = x[mm], z[mm], cp[mm]
+            o = np.argsort(xs); zc = np.interp(xs, xs[o], np.convolve(zs[o], np.ones(9) / 9, "same")); upm = zs >= zc
+            cu = [cps[upm][np.argmin(abs(xs[upm] - v))] if upm.any() else np.nan for v in xi]
+            cl_ = [cps[~upm][np.argmin(abs(xs[~upm] - v))] if (~upm).any() else np.nan for v in xi]
+            cols.append((cu, cl_))
+        rows = [["x/c"] + [f"y={v} up" for v in st] + [f"y={v} low" for v in st]]
+        for i, v in enumerate(xi):
+            rows.append([f"{v:.4f}"] + [f"{c[0][i]:+.3f}" for c in cols] + [f"{c[1][i]:+.3f}" for c in cols])
+        table(rows, f"Cp on the upper and lower surface, {run} (stations in mm from the root).", cls="small")
     H(1, "E. File index")
     files = subprocess.run(["git", "ls-files"], cwd=ROOT, capture_output=True, text=True).stdout.split()
     rows = [["File", "Size [kB]", "SHA-256 (first 16)"]]
@@ -695,7 +808,7 @@ CSS = """
   @top-right { content: "Ribless Morphing Wing · Compendium"; font: 7.5pt Arial; color: #777; } }
 @page :first { @bottom-center { content: none; } @top-right { content: none; } }
 body { font-family: Arial, Helvetica, sans-serif; font-size: 9.4pt; line-height: 1.42; color: #1a1a1a; }
-.cover { height: 260mm; text-align: center; break-after: page; padding-top: 18mm; }
+.cover { height: 245mm; text-align: center; break-after: page; padding-top: 18mm; }
 .ct { font-size: 25pt; font-weight: bold; color: #1F3864; } .cs { font-size: 11pt; color: #333; margin: 6mm 12mm; }
 .ca { font-size: 11pt; margin-top: 10mm; } .cd { margin-top: 4mm; color: #555; }
 .cn { margin: 10mm 20mm 0; font-size: 8.5pt; color: #a00; border: 1px solid #a00; padding: 3mm; }
@@ -724,7 +837,7 @@ hr { display: none; } .toc a { color: #1F3864; text-decoration: none; } .toc p {
 
 
 def build():
-    front(); part1(); part2(); part3(); part4_geometry(); part5_fea(); part6_aero(); part7_cfd(); part8(); appendices()
+    front(); part1(); qa(); part2(); calcs(); part3(); part4_geometry(); part5_fea(); part6_aero(); part7_cfd(); part8(); appendices()
     body = "\n".join(parts)
     toc, n = [], [0]
 
