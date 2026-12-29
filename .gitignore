@@ -1,0 +1,18 @@
+# large solver output: published as archives in the GitHub release v1.0-data
+*.vtu
+*.frd
+fea/*.dat
+cfd/**/restart.dat
+cfd/**/wing3d.su2
+cfd/**/af2d.su2
+!cfd/af2d.su2
+fea/*.12d
+fea/*.cvg
+fea/*.sta
+fea/spooles.out
+# private drafts (not for the public repo)
+HASEL_Wing_Portfolio_CV_LinkedIn.md
+# build by-products
+__pycache__/
+report/*.html
+release/

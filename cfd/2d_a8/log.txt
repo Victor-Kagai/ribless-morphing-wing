@@ -1,0 +1,519 @@
+[victor-HP-EliteBook-840-G6:59300] osc_ucx_component.c:375  Error: OSC UCX component priority set inside component query failed 
+ 
+[victor-HP-EliteBook-840-G6:59298] osc_ucx_component.c:375  Error: OSC UCX component priority set inside component query failed 
+ 
+[victor-HP-EliteBook-840-G6:59299] osc_ucx_component.c:375  Error: OSC UCX component priority set inside component query failed 
+ 
+[victor-HP-EliteBook-840-G6:59301] osc_ucx_component.c:375  Error: OSC UCX component priority set inside component query failed 
+ 
+
+-------------------------------------------------------------------------
+|    ___ _   _ ___                                                      |
+|   / __| | | |_  )   Release 8.5.0 "Harrier"                           |
+|   \__ \ |_| |/ /                                                      |
+|   |___/\___//___|   Suite (Computational Fluid Dynamics Code)         |
+|                                                                       |
+-------------------------------------------------------------------------
+| SU2 Project Website: https://su2code.github.io                        |
+|                                                                       |
+| The SU2 Project is maintained by the SU2 Foundation                   |
+| (http://su2foundation.org)                                            |
+-------------------------------------------------------------------------
+| Copyright 2012-2026, SU2 Contributors                                 |
+|                                                                       |
+| SU2 is free software; you can redistribute it and/or                  |
+| modify it under the terms of the GNU Lesser General Public            |
+| License as published by the Free Software Foundation; either          |
+| version 2.1 of the License, or (at your option) any later version.    |
+|                                                                       |
+| SU2 is distributed in the hope that it will be useful,                |
+| but WITHOUT ANY WARRANTY; without even the implied warranty of        |
+| MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU      |
+| Lesser General Public License for more details.                       |
+|                                                                       |
+| You should have received a copy of the GNU Lesser General Public      |
+| License along with SU2. If not, see <http://www.gnu.org/licenses/>.   |
+-------------------------------------------------------------------------
+[victor-HP-EliteBook-840-G6:59300] osc_ucx_component.c:375  Error: OSC UCX component priority set inside component query failed 
+ 
+[victor-HP-EliteBook-840-G6:59298] osc_ucx_component.c:375  Error: OSC UCX component priority set inside component query failed 
+ 
+[victor-HP-EliteBook-840-G6:59299] osc_ucx_component.c:375  Error: OSC UCX component priority set inside component query failed 
+ 
+[victor-HP-EliteBook-840-G6:59301] osc_ucx_component.c:375  Error: OSC UCX component priority set inside component query failed 
+ 
+
+Parsing config file for zone 0
+
+----------------- Physical Case Definition ( Zone 0 ) -------------------
+Incompressible RANS equations.
+Turbulence model: Menter's k-omega SST-2003m with no production modification
+using default hard coded lower limit clipping.
+Transition model: Langtry and Menter's 4 equation model (2009)
+Correlation Functions: Menter and Langtry (2009)
+Hybrid RANS/LES: No Hybrid RANS/LES
+No restart solution, use the values at infinity (freestream).
+Non-Dimensional simulation using intialization values.
+The reference area is 0.12 m^2.
+The semi-span will be computed using the max y(3D) value.
+The reference length is 0.12 m.
+Reference origin for moment evaluation is (0.03, 0, 0).
+Surface(s) where the force coefficients are evaluated: airfoil.
+
+Surface(s) plotted in the output file: airfoil.
+Input mesh file name: af2d.su2
+
+--------------- Space Numerical Integration ( Zone 0 ) ------------------
+Flux difference splitting (FDS) upwind scheme for the flow inviscid terms.
+Second order integration in space, with slope limiter.
+No slope-limiting method. 
+Average of gradients with correction (viscous flow terms).
+Average of gradients with correction (viscous turbulence terms).
+Gradient for upwind reconstruction: Green-Gauss.
+Gradient for viscous and source terms: Green-Gauss.
+
+--------------- Time Numerical Integration  ( Zone 0 ) ------------------
+Local time stepping (steady state simulation).
+Euler implicit method for the flow equations.
+FGMRES is used for solving the linear system.
+Using a ILU(0) preconditioning.
+Convergence criteria of the linear solver: 0.0001.
+Max number of linear iterations: 20.
+CFL adaptation. Factor down: 0.5, factor up: 1.1,
+                lower limit: 1, upper limit: 30,
+                acceptable linear residual: 0.001'
+                starting iteration: 0.
+Courant-Friedrichs-Lewy number:        5
+Euler implicit time integration for the turbulence model.
+
+------------------ Convergence Criteria  ( Zone 0 ) ---------------------
+Maximum number of solver subiterations: 4000.
+Begin convergence monitoring at iteration 300.
+Residual minimum value: 1e-14.
+Cauchy series min. value: 2e-06.
+Number of Cauchy elements: 150.
+Begin windowed time average at iteration 0.
+
+-------------------- Output Information ( Zone 0 ) ----------------------
+File writing frequency: 
++------------------------------------+
+|                     File| Frequency|
++------------------------------------+
+|                  RESTART|       250|
+|              SURFACE_CSV|       250|
+|                 PARAVIEW|       250|
++------------------------------------+
+Writing the convergence history file every 1 inner iterations.
+Writing the screen convergence history every 50 inner iterations.
+The tabular file format is CSV (.csv).
+Convergence history file name: history.
+Forces breakdown file name: forces_breakdown.dat.
+Surface file name: surface.
+Volume file name: vol_solution.
+Restart file name: restart.
+
+------------- Config File Boundary Information ( Zone 0 ) ---------------
++-----------------------------------------------------------------------+
+|                        Marker Type|                        Marker Name|
++-----------------------------------------------------------------------+
+|                          Far-field|                           farfield|
++-----------------------------------------------------------------------+
+|                     Heat flux wall|                            airfoil|
++-----------------------------------------------------------------------+
+
+-------------------- Output Preprocessing ( Zone 0 ) --------------------
+
+WARNING: SURFACE_PRESSURE_DROP can only be computed for at least 2 surfaces (outlet, inlet, ...)
+
+Screen output fields: INNER_ITER, RMS_PRESSURE, LIFT, DRAG, MOMENT_Y, MOMENT_Z
+History output group(s): ITER, RMS_RES, AERO_COEFF
+Convergence field(s): LIFT, DRAG
+Warning: No (valid) fields chosen for time convergence monitoring. Time convergence monitoring inactive.
+Volume output fields: COORDINATES, SOLUTION, PRIMITIVE
+
+------------------- Geometry Preprocessing ( Zone 0 ) -------------------
+Two dimensional problem.
+16849 grid points before partitioning.
+22306 volume elements before partitioning.
+2 surface markers.
+398 boundary elements in index 0 (Marker = airfoil).
+92 boundary elements in index 1 (Marker = farfield).
+Executing the partitioning functions.
+Building the graph adjacency structure.
+Calling ParMETIS... graph partitioning complete (462 edge cuts).
+Distributing ParMETIS coloring.
+Rebalancing vertices.
+Rebalancing volume element connectivity.
+Rebalancing markers and surface elements.
+17501 vertices including ghost points. 
+22768 interior elements including halo cells. 
+11681 triangles.
+11087 quadrilaterals.
+Establishing MPI communication patterns.
+Setting point connectivity.
+Renumbering points (Reverse Cuthill McKee Ordering).
+Recomputing point connectivity.
+Setting element connectivity.
+Checking the numerical grid orientation.
+All volume elements are correctly oriented.
+There has been a re-orientation of 401 LINE surface elements.
+Identifying edges and vertices.
+Setting the control volume structure.
+Area of the computational grid: 28.2578.
+Searching for the closest normal neighbors to the surfaces.
+Storing a mapping from global to local point index.
+Compute the surface curvature.
+Max K: 12189.6. Mean K: 51.8843. Standard deviation K: 556.323.
+Computing mesh quality statistics for the dual control volumes.
++--------------------------------------------------------------+
+|           Mesh Quality Metric|        Minimum|        Maximum|
++--------------------------------------------------------------+
+|    Orthogonality Angle (deg.)|        57.8029|        89.9999|
+|     CV Face Area Aspect Ratio|              1|        81.2083|
+|           CV Sub-Volume Ratio|              1|        75.6924|
++--------------------------------------------------------------+
+Finding max control volume width.
+Communicating number of neighbors.
+Wetted area = 0.244601 m.
+Area projection in the x-plane = 0.0144011 m, y-plane = 0.119917 m.
+Max. coordinate in the x-direction = 0.12 m, y-direction = 0.00720067 m.
+Min. coordinate in the x-direction = 0 m, y-direction = -0.00720067 m.
+Computing wall distances.
+
+-------------------- Solver Preprocessing ( Zone 0 ) --------------------
+Incompressible flow: rho_ref, vel_ref, and temp_ref
+are based on the initial values, p_ref = rho_ref*vel_ref^2.
+Force coefficients computed using initial values.
+The reference area for force coeffs. is 0.12 m^2.
+The reference length for force coeffs. is 0.12 m.
+The pressure is decomposed into thermodynamic and dynamic components.
+The initial value of the dynamic pressure is 0.
+Mach number: 0.0293713, computed using the Bulk modulus.
+For external flows, the initial state is imposed at the far-field.
+Angle of attack (deg): 8, computed using the initial velocity.
+Side slip angle (deg): 0, computed using the initial velocity.
+Reynolds number per meter: 676796, computed using initial values.
+Reynolds number is a byproduct of inputs only (not used internally).
+SI units only. The grid should be dimensional (meters).
+No energy equation.
+
+-- Models:
++------------------------------------------------------------------------------+
+|          Viscosity Model|        Conductivity Model|              Fluid Model|
++------------------------------------------------------------------------------+
+|       CONSTANT_VISCOSITY|          CONSTANT_PRANDTL|         CONSTANT_DENSITY|
++------------------------------------------------------------------------------+
+-- Fluid properties:
++------------------------------------------------------------------------------+
+|                  Name|    Dim. value|    Ref. value|      Unit|Non-dim. value|
++------------------------------------------------------------------------------+
+|             Viscosity|      1.81e-05|         12.25|   N.s/m^2|   1.47755e-06|
++------------------------------------------------------------------------------+
+|        Prandtl (Lam.)|             -|             -|         -|          0.72|
+|       Prandtl (Turb.)|             -|             -|         -|           0.9|
++------------------------------------------------------------------------------+
+|          Bulk Modulus|        142000|             1|        Pa|        142000|
++------------------------------------------------------------------------------+
+-- Initial and free-stream conditions:
++------------------------------------------------------------------------------+
+|                  Name|    Dim. value|    Ref. value|      Unit|Non-dim. value|
++------------------------------------------------------------------------------+
+|      Dynamic Pressure|             0|         122.5|        Pa|             0|
+|        Total Pressure|         61.25|         122.5|        Pa|           0.5|
+|               Density|         1.225|         1.225|    kg/m^3|             1|
+|            Velocity-X|       9.90268|            10|       m/s|      0.990268|
+|            Velocity-Y|       1.39173|            10|       m/s|      0.139173|
+|    Velocity Magnitude|            10|            10|       m/s|             1|
++------------------------------------------------------------------------------+
+|             Viscosity|      1.81e-05|         12.25|   N.s/m^2|   1.47755e-06|
+|          Conductivity|             -|       4.25126|   W/m^2.K|             -|
+|     Turb. Kin. Energy|       0.00015|           100|   m^2/s^2|       1.5e-06|
+|     Spec. Dissipation|       10.1519|            10|       1/s|       1.01519|
++------------------------------------------------------------------------------+
+|           Mach Number|             -|             -|         -|     0.0293713|
+|       Reynolds Number|             -|             -|         -|        676796|
++------------------------------------------------------------------------------+
+Initialize Jacobian structure (Navier-Stokes). MG level: 0.
+Initialize Jacobian structure (SST model).
+Initialize Jacobian structure (LM transition model).
+
+------------------- Numerics Preprocessing ( Zone 0 ) -------------------
+
+----------------- Integration Preprocessing ( Zone 0 ) ------------------
+
+------------------- Iteration Preprocessing ( Zone 0 ) ------------------
+Euler/Navier-Stokes/RANS fluid iteration.
+
+------------------------------ Begin Solver -----------------------------
+
+Simulation Run using the Single-zone Driver
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|           0|   -4.726884|    1.116071|    0.750584|    0.000000|    0.289443|
+|          50|   -5.793107|    0.678558|    0.120117|    0.000000|   -0.041030|
+|         100|   -6.644173|    0.767240|    0.051919|    0.000000|    0.000669|
+|         150|   -6.983990|    0.774892|    0.042920|    0.000000|   -0.004919|
+|         200|   -7.619414|    0.800161|    0.035542|    0.000000|   -0.005042|
+|         250|   -8.134629|    0.807683|    0.030413|    0.000000|   -0.008323|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|         300|   -8.302442|    0.810372|    0.028214|    0.000000|   -0.009647|
+|         350|   -8.289278|    0.814538|    0.027457|    0.000000|   -0.010046|
+|         400|   -8.036214|    0.822518|    0.028059|    0.000000|   -0.009070|
+|         450|   -7.890107|    0.832919|    0.029726|    0.000000|   -0.007746|
+|         500|   -7.668777|    0.842995|    0.032530|    0.000000|   -0.006949|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|         550|   -7.195982|    0.852333|    0.036788|    0.000000|   -0.006922|
+|         600|   -6.661371|    0.860156|    0.041749|    0.000000|   -0.006567|
+|         650|   -6.596714|    0.870953|    0.046552|    0.000000|   -0.001808|
+|         700|   -6.609975|    0.870369|    0.046720|    0.000000|   -0.001395|
+|         750|   -6.596432|    0.870102|    0.048522|    0.000000|   -0.001609|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|         800|   -6.590170|    0.862519|    0.048307|    0.000000|   -0.003866|
+|         850|   -6.596029|    0.857458|    0.047965|    0.000000|   -0.005715|
+|         900|   -6.630104|    0.828699|    0.047661|    0.000000|   -0.010477|
+|         950|   -6.628821|    0.821973|    0.048632|    0.000000|   -0.008952|
+|        1000|   -6.669616|    0.820928|    0.052474|    0.000000|   -0.000959|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        1050|   -6.601066|    0.823111|    0.053749|    0.000000|    0.001122|
+|        1100|   -6.625261|    0.829414|    0.056522|    0.000000|    0.006536|
+|        1150|   -6.631584|    0.823946|    0.057706|    0.000000|    0.008425|
+|        1200|   -6.649714|    0.817546|    0.057612|    0.000000|    0.007647|
+|        1250|   -6.725138|    0.785595|    0.057247|    0.000000|    0.003976|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        1300|   -6.642130|    0.772835|    0.057105|    0.000000|    0.002407|
+|        1350|   -6.670081|    0.763217|    0.056891|    0.000000|    0.000588|
+|        1400|   -6.689912|    0.688968|    0.056365|    0.000000|   -0.007211|
+|        1450|   -6.675781|    0.672271|    0.057789|    0.000000|   -0.006100|
+|        1500|   -6.649234|    0.664775|    0.057587|    0.000000|   -0.007033|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        1550|   -6.675983|    0.659355|    0.057564|    0.000000|   -0.007067|
+|        1600|   -6.673834|    0.646277|    0.057622|    0.000000|   -0.007097|
+|        1650|   -6.767725|    0.621191|    0.056988|    0.000000|   -0.009567|
+|        1700|   -6.773536|    0.617676|    0.057310|    0.000000|   -0.008313|
+|        1750|   -6.915466|    0.600306|    0.058366|    0.000000|   -0.006415|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        1800|   -6.898332|    0.581175|    0.056451|    0.000000|   -0.011482|
+|        1850|   -6.892817|    0.550087|    0.053527|    0.000000|   -0.018552|
+|        1900|   -6.924608|    0.545933|    0.054465|    0.000000|   -0.015153|
+|        1950|   -7.052313|    0.554220|    0.057290|    0.000000|   -0.007991|
+|        2000|   -6.968790|    0.520680|    0.053784|    0.000000|   -0.014167|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        2050|   -6.840872|    0.510875|    0.052768|    0.000000|   -0.015731|
+|        2100|   -6.772155|    0.498067|    0.050377|    0.000000|   -0.019782|
+|        2150|   -6.733376|    0.493370|    0.049291|    0.000000|   -0.022241|
+|        2200|   -6.724567|    0.491160|    0.048705|    0.000000|   -0.023300|
+|        2250|   -6.819771|    0.493284|    0.048401|    0.000000|   -0.023795|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        2300|   -6.881655|    0.500376|    0.048343|    0.000000|   -0.023818|
+|        2350|   -6.890791|    0.506204|    0.048317|    0.000000|   -0.023647|
+|        2400|   -6.828374|    0.507211|    0.048264|    0.000000|   -0.023609|
+|        2450|   -6.915878|    0.512548|    0.047669|    0.000000|   -0.024933|
+|        2500|   -7.051561|    0.525598|    0.047268|    0.000000|   -0.024685|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        2550|   -7.025897|    0.532056|    0.047761|    0.000000|   -0.023006|
+|        2600|   -7.044607|    0.546157|    0.048646|    0.000000|   -0.020250|
+|        2650|   -7.134365|    0.565290|    0.048192|    0.000000|   -0.017720|
+|        2700|   -7.044650|    0.565438|    0.048063|    0.000000|   -0.017783|
+|        2750|   -7.065727|    0.563777|    0.047233|    0.000000|   -0.019069|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        2800|   -7.119461|    0.551832|    0.045064|    0.000000|   -0.022878|
+|        2850|   -7.030600|    0.549916|    0.044460|    0.000000|   -0.024092|
+|        2900|   -6.964528|    0.546979|    0.043461|    0.000000|   -0.025960|
+|        2950|   -6.912500|    0.547096|    0.043334|    0.000000|   -0.026116|
+|        3000|   -7.002640|    0.553264|    0.042908|    0.000000|   -0.026427|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        3050|   -6.935793|    0.557267|    0.041927|    0.000000|   -0.027918|
+|        3100|   -6.902359|    0.558436|    0.041770|    0.000000|   -0.028133|
+|        3150|   -6.847536|    0.573343|    0.041466|    0.000000|   -0.027968|
+|        3200|   -6.807399|    0.574323|    0.041466|    0.000000|   -0.027819|
+|        3250|   -6.840933|    0.589176|    0.041426|    0.000000|   -0.027249|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        3300|   -6.821500|    0.596664|    0.041061|    0.000000|   -0.027706|
+|        3350|   -6.768388|    0.597720|    0.041022|    0.000000|   -0.027713|
+|        3400|   -6.800657|    0.606222|    0.041270|    0.000000|   -0.026979|
+|        3450|   -6.820038|    0.613569|    0.041528|    0.000000|   -0.026434|
+|        3500|   -6.820560|    0.619402|    0.041472|    0.000000|   -0.026481|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        3550|   -6.813312|    0.630931|    0.041968|    0.000000|   -0.025005|
+|        3600|   -6.840546|    0.640129|    0.042250|    0.000000|   -0.024058|
+|        3650|   -6.833942|    0.645506|    0.042351|    0.000000|   -0.023378|
+|        3700|   -6.848670|    0.649204|    0.042662|    0.000000|   -0.022472|
+|        3750|   -6.806763|    0.650289|    0.042745|    0.000000|   -0.022212|
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
++-----------------------------------------------------------------------------+
+|  Inner_Iter|      rms[P]|          CL|          CD|         CMy|         CMz|
++-----------------------------------------------------------------------------+
+|        3800|   -6.844223|    0.657575|    0.042860|    0.000000|   -0.021565|
+|        3850|   -6.780090|    0.657724|    0.042739|    0.000000|   -0.021561|
+|        3900|   -6.771757|    0.657602|    0.042726|    0.000000|   -0.021696|
+|        3950|   -6.858066|    0.656683|    0.042527|    0.000000|   -0.022426|
+|        3999|   -6.809871|    0.656234|    0.042513|    0.000000|   -0.022656|
+
+----------------------------- Solver Exit -------------------------------
+
+Maximum number of iterations reached (ITER = 4000) before convergence.
++-----------------------------------------------------------------------+
+|      Convergence Field     |     Value    |   Criterion  |  Converged |
++-----------------------------------------------------------------------+
+|                  Cauchy[CL]|   3.34361e-05|       < 2e-06|          No|
+|                  Cauchy[CD]|   2.47636e-05|       < 2e-06|          No|
++-----------------------------------------------------------------------+
+-------------------------------------------------------------------------
++-----------------------------------------------------------------------+
+|        File Writing Summary       |              Filename             |
++-----------------------------------------------------------------------+
+|SU2 binary restart                 |restart.dat                        |
+|CSV file                           |surface.csv                        |
+|Paraview                           |vol_solution.vtu                   |
++-----------------------------------------------------------------------+
+
+--------------------------- Finalizing Solver ---------------------------
+Deleted CNumerics container.
+Deleted CIntegration container.
+Deleted CSolver container.
+Deleted CIteration container.
+Deleted CInterface container.
+Deleted CGeometry container.
+Deleted CFreeFormDefBox class.
+Deleted CSurfaceMovement class.
+Deleted CVolumetricMovement class.
+Deleted CConfig container.
+Deleted nInst container.
+Deleted COutput class.
+-------------------------------------------------------------------------
+
+------------------------- Exit Success (SU2_CFD) ------------------------
+

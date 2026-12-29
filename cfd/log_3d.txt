@@ -1,0 +1,11 @@
+3D rigid a=4.0: 893,563 tets
+3D rigid a=4.0: CL 0.2700  CDi -0.00425  CMy 0.0005  CMx 0.3055
+3D rigid a=0.0: 895,427 tets
+3D rigid a=0.0: CL -0.0221  CDi -0.01209  CMy 0.0060  CMx -0.0248
+3D rigid a=8.0: 895,459 tets
+3D rigid a=8.0: CL 0.5373  CDi 0.02441  CMy -0.0027  CMx 0.6125
+3D ACT_TWIST45 a=4.0: 897,052 tets
+3D ACT_TWIST45 a=4.0: CL 0.3545  CDi 0.00257  CMy -0.0047  CMx 0.4114
+3D ACT_UP a=4.0: 892,727 tets
+3D ACT_UP a=4.0: CL 0.3181  CDi -0.00201  CMy -0.0129  CMx 0.3561
+ALLDONE
