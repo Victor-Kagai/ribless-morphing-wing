@@ -511,6 +511,14 @@ separation bubble, and the residual oscillation at 8–10° (Figure 5.5) shows t
 point is post-stall in SU2. These are plausible bounds, not a definitive polar; a wind-tunnel test or a scale-resolving
 simulation would settle it.
 
+**Which polar does the design use, and does it matter?** NeuralFoil inherits XFOIL's e^N transition with viscous-inviscid
+coupling: it captures the laminar bubble well but tends to over-predict lift and cl_max at Re ≈ 10⁵. Steady RANS-LM smears
+the bubble and over-predicts trailing-edge separation, so it under-predicts lift. Published NACA 0012 data near Re 10⁵
+generally fall between the two. The VLM profile drag and the 3-D cl_max use **NeuralFoil**. If SU2 is closer to the truth,
+the wing lift slope and twist effectiveness drop by about 9 % (Helmbold, from the 0–4° and 0–6° section slopes), as does the roll rate; the divergence speed rises; and
+the stall-limited capacity falls by about {(1-C2['8']['CL']/max(pol['CL']))*100:.0f} %. That strengthens the "stall-limited, not strength-limited"
+conclusion. The 19× twist gain of the diagonal layout is structural and does not change.
+
 ## Part B: 3-D half-wing, Euler
 
 ### B.1 Setup

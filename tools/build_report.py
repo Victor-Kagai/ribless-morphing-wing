@@ -268,7 +268,7 @@ H("8  CFD (SU2)", 1)
 if C2:
     aa = sorted(map(int, C2))
     para("2-D: incompressible RANS with the SST turbulence model and Langtry-Menter transition (the flow at Re ~80k is "
-         "transitional), hybrid gmsh mesh with a quad boundary layer (first cell 20 um, 25 mm far-field radius x 25 chords). "
+         "transitional), hybrid gmsh mesh with a quad boundary layer (first cell 20 um, far field 25 chords away). "
          "Results are compared with NeuralFoil:")
     rows = [["alpha [deg]", "cl SU2", "cl NeuralFoil", "cd SU2", "cd NeuralFoil"]]
     for a in aa:
@@ -276,6 +276,20 @@ if C2:
                      f"{C2[str(a)]['CD']:.4f}", f"{np.interp(a, pol['alpha'], pol['CD']):.4f}"])
     table(rows, widths=[2.5, 2.5, 3, 2.5, 3])
     fig("08_cfd2d.png", "Figure 9. 2-D CFD polar vs NeuralFoil, and the velocity field.")
+    nf = lambda a, k: float(np.interp(a, pol["alpha"], pol[k]))
+    para(f"Why they differ, and what it changes. From 2 deg up SU2 gives less lift than NeuralFoil "
+         f"({C2['2']['CL']:.3f} vs {nf(2,'CL'):.3f} at 2 deg, {C2['8']['CL']:.3f} vs {nf(8,'CL'):.3f} at 8 deg) and stalls by 10 deg. "
+         "At Re 81k the flow on the upper surface separates in a laminar bubble, transitions and reattaches. NeuralFoil "
+         "inherits XFOIL's e^N transition with viscous-inviscid coupling, which captures the bubble well but tends to "
+         "over-predict lift and cl_max at this Reynolds number. Steady RANS with the Langtry-Menter correlation smears the "
+         "bubble and tends to over-predict trailing-edge separation, so it under-predicts lift. Wind-tunnel data for NACA "
+         "0012 near Re 1e5 generally fall between the two, so neither can be called definitive here. The design uses "
+         "NeuralFoil section data (in the VLM profile drag and cl_max); no structural conclusion depends on it. If the SU2 "
+         "polar is right, the wing lift slope and the twist effectiveness fall by about 9 % (Helmbold, from the 0-4 and 0-6 deg section slopes), the roll-rate estimate "
+         "falls by the same amount, the divergence speed rises, and the stall-limited lift capacity drops by about "
+         f"{(1-C2['8']['CL']/max(pol['CL']))*100:.0f} %. All of these strengthen, not weaken, the conclusion that the wing "
+         "is stall-limited rather than strength-limited. The 19x twist gain of the diagonal layout is purely structural "
+         "and does not change. A wind-tunnel polar is the planned way to settle it.")
 if C3:
     para("3-D: half-wing on a symmetry plane (as a wall-mounted tunnel model), incompressible Euler, gmsh tetrahedral mesh "
          "of about 1.9 M cells, refined to 1.2 mm at both the leading and trailing edges and in the tip-vortex region. "
@@ -318,7 +332,7 @@ if C3:
         para(f"Twisting the wing with the diagonal HASELs raises CL at 4 deg by "
              f"{C3['ACT_TWIST45_a4']['CL']-C3['rigid_a4']['CL']:+.4f} in CFD, against {m45['dCL_sym']:+.4f} predicted by the VLM.")
     fig("09_cfd3d.png", "Figure 10. 3-D CFD: CL vs alpha, chordwise Cp, upper-surface Cp map.", 17)
-    fig("10_cfd_tip_vortex.png", "Figure 11. Tip vortex one chord behind the trailing edge.", 13)
+    fig("10_cfd_tip_vortex.png", "Figure 11. Tip vortex in the plane x = 1.5c, half a chord behind the trailing edge.", 13)
 
 # ------------------------------------------------------------------ conclusions
 H("9  Conclusions and next steps", 1)
